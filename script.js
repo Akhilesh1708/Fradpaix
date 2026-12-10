@@ -937,6 +937,19 @@ if (currentPage === 'contact.html') {
         return;
       }
 
+      // Save securely to Supabase (Edge Function; never blocks WhatsApp)
+      window.saveEnquiryToDb({
+        name: name,
+        email: email || ('no-email@' + phone.replace(/\D/g, '') + '.local'),
+        phone: phone,
+        location: '',
+        subject: 'Booking: ' + trek,
+        message: (message ? message + ' — ' : '') +
+          'Dates: ' + (dates || 'flexible') + ', People: ' + (people || '1') +
+          ', Price: ' + price,
+        source: 'Booking modal'
+      });
+
       // Get price for selected trek
       const price = trekPrices[trek] || 'Price on request';
 
@@ -984,6 +997,25 @@ if (currentPage === 'contact.html') {
 
 
 // =========================================
+// SECURE ENQUIRY SUBMISSION (Supabase Edge Function)
+// Sends the enquiry to the owner's database with server-side
+// validation, Turnstile and rate limiting. Best-effort: if the
+// endpoint is unreachable, the WhatsApp handoff still proceeds.
+// =========================================
+window.saveEnquiryToDb = async function (payload) {
+  try {
+    if (!window.FradpaixDB || !window.FradpaixDB.submitEnquiry) return;
+    var turnstileInput = document.querySelector('[name="cf-turnstile-response"]');
+    var honeypot = document.querySelector('[name="company-website"]');
+    var enriched = Object.assign({
+      'cf-turnstile-response': turnstileInput ? turnstileInput.value : '',
+      company: honeypot ? honeypot.value : ''
+    }, payload);
+    await window.FradpaixDB.submitEnquiry(enriched);
+  } catch (e) { /* never block the WhatsApp handoff */ }
+};
+
+// =========================================
 // ENQUIRY STRIP — handles .enq-form on every page
 // Sends full message via WhatsApp + saves to CRM
 // =========================================
@@ -1013,6 +1045,17 @@ if (currentPage === 'contact.html') {
       const trip     = val('enq-trip');
       const message  = val('enq-message');
       const source   = (document.title || 'Website') + ' — Enquiry strip';
+
+      // Save securely to Supabase (Edge Function; never blocks WhatsApp)
+      window.saveEnquiryToDb({
+        name: name,
+        email: email || ('no-email@' + phone.replace(/\D/g, '') + '.local'),
+        phone: phone,
+        location: location,
+        subject: trip || 'General enquiry',
+        message: message || 'Website enquiry (no message entered)',
+        source: source
+      });
 
       // Build WhatsApp message
       let wa = 'Hi Fradpaix! I have an enquiry.\n\n';
@@ -1071,6 +1114,19 @@ if (currentPage === 'contact.html') {
     const message = form.querySelector('#message')?.value.trim();
 
     if (!name || !phone) { alert('Please fill in your Name and Phone number.'); return; }
+
+    // Save securely to Supabase (Edge Function; never blocks WhatsApp)
+    window.saveEnquiryToDb({
+      name: name,
+      email: email || ('no-email@' + phone.replace(/\D/g, '') + '.local'),
+      phone: phone,
+      location: location,
+      subject: subject || 'Contact form enquiry',
+      message: message || 'Website enquiry (no message entered)',
+      source: document.title.includes('Home') || window.location.pathname.endsWith('index.html') || window.location.pathname === '/'
+        ? 'Homepage contact form'
+        : 'Contact form'
+    });
 
     // Build WhatsApp message
     let wa = 'Hi Fradpaix! I have an enquiry.\n\n';

@@ -10,8 +10,8 @@
    ============================================================ */
 
 window.FRADPAIX_SUPABASE = {
-  url: 'PASTE_YOUR_SUPABASE_PROJECT_URL_HERE',
-  anonKey: 'PASTE_YOUR_SUPABASE_ANON_PUBLISHABLE_KEY_HERE',
+  url: 'https://okadpjoeyhkpohbbomoq.supabase.co/rest/v1/',
+  anonKey: 'sb_publishable_13r8BK1MMBgMWRY3p5Lp4Q_GswAGpvh',
   // Your deployed Edge Function URL (shown in Supabase Dashboard →
   // Edge Functions → submit-enquiry after you deploy it)
   enquiryEndpoint: 'PASTE_YOUR_EDGE_FUNCTION_URL_HERE',

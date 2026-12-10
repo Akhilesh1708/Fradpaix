@@ -1,0 +1,22 @@
+# Environment / secrets
+.env
+.env.*
+*.local
+
+# Never commit service-role keys
+*service-role*
+
+# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+
+# Node (not used by site, but safe)
+node_modules/
+
+# Temp working files
+.kiro/tmp/

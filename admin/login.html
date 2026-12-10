@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin Login — Fradpaix</title>
+  <link rel="stylesheet" href="admin.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="login-logo">
+        <img src="../logo.png" alt="Fradpaix logo" />
+        <span>FRADPAIX</span>
+      </div>
+      <h1>Owner Dashboard</h1>
+      <p class="sub">Sign in with your administrator account</p>
+
+      <form id="login-form" novalidate>
+        <label for="email">Email</label>
+        <input type="email" id="email" autocomplete="username" required placeholder="you@fradpaix.com" />
+        <div class="field-error" id="err-email">Enter a valid email address.</div>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" autocomplete="current-password" required placeholder="••••••••" />
+        <div class="field-error" id="err-password">Enter your password.</div>
+
+        <div style="margin-top:22px">
+          <button type="submit" class="btn btn--primary btn--full" id="login-btn">Sign In</button>
+        </div>
+        <div class="field-error" id="err-general" style="text-align:center;margin-top:14px"></div>
+      </form>
+
+      <p style="text-align:center;margin-top:20px;font-size:0.78rem;color:var(--a-muted)">
+        Forgot your password? Use the reset link from the
+        <a href="#" id="forgot-link" style="color:var(--a-accent-dark)">password recovery</a> email.
+      </p>
+      <p id="denied-msg" hidden style="text-align:center;margin-top:10px;font-size:0.8rem;color:var(--a-danger)">
+        This account is not an administrator.
+      </p>
+    </div>
+  </div>
+
+  <script src="admin-shared.js"></script>
+  <script src="login.js"></script>
+</body>
+</html>
