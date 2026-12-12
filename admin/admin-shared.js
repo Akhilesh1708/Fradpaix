@@ -30,6 +30,10 @@ function sb() {
   return __sbPromise;
 }
 
+// Call this after a successful sign-in to drop the cached client so the
+// next sb() call gets a fresh instance with the new session baked in.
+function sbReset() { __sbPromise = null; }
+
 /* ============================================================
    AUTH GUARD — with sessionStorage cache for speed
 
@@ -217,31 +221,62 @@ var ImageUpload = (function () {
   var MAX_BYTES = 5 * 1024 * 1024; // 5 MB
   var ALLOWED = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
+  // Resolve an authenticated client for storage operations.
+  // Always calls getSession() first so the JWT is definitely present.
+  // Falls back to the shared sb() singleton if no active session is found.
+  async function authClient() {
+    var client = await sb();
+    // Ensure the session is fresh (auto-refreshes if near expiry)
+    var sess = await client.auth.getSession();
+    if (sess.data && sess.data.session && sess.data.session.access_token) {
+      return client;
+    }
+    // Session missing — the page may have been open before sign-in; try refresh
+    var refreshed = await client.auth.refreshSession();
+    if (refreshed.error || !refreshed.data || !refreshed.data.session) {
+      throw new Error('You must be signed in to upload images. Please reload the page and log in again.');
+    }
+    return client;
+  }
+
   async function upload(file, folder) {
     if (!file) throw new Error('No file selected.');
     var ext = ALLOWED[file.type];
     if (!ext) throw new Error('Only JPG, JPEG, PNG and WebP images are allowed.');
     if (file.size > MAX_BYTES) throw new Error('Image exceeds the 5 MB limit.');
 
-    var client = await sb();
+    var client = await authClient();
     var uid = (Math.random().toString(36).slice(2) + Date.now().toString(36)).toUpperCase();
     var path = (folder ? folder + '/' : '') + uid + '.' + ext;
 
     var up = await client.storage.from(BUCKET).upload(path, file, {
       contentType: file.type, upsert: false, cacheControl: '3600'
     });
-    if (up.error) throw up.error;
+    if (up.error) {
+      // Translate common Supabase storage error codes into plain messages
+      var msg = up.error.message || String(up.error);
+      if (/bucket not found/i.test(msg)) {
+        throw new Error('Storage bucket "' + BUCKET + '" not found. Create it in Supabase Dashboard → Storage and ensure the bucket name is exactly "' + BUCKET + '".');
+      }
+      if (/not authorized|unauthorized|403/i.test(msg) || up.error.statusCode === 403 || up.error.statusCode === '403') {
+        throw new Error('Upload permission denied. Ensure you are logged in as an admin and the storage RLS policy "admin upload site images" exists for bucket "' + BUCKET + '".');
+      }
+      throw up.error;
+    }
 
     var pub = client.storage.from(BUCKET).getPublicUrl(path);
+    if (!pub.data || !pub.data.publicUrl) {
+      throw new Error('File uploaded but could not generate a public URL. Confirm the bucket is set to Public in Supabase Dashboard → Storage.');
+    }
     return { path: path, url: pub.data.publicUrl };
   }
 
   async function remove(path) {
     if (!path) return;
     try {
-      var client = await sb();
+      var client = await authClient();
       await client.storage.from(BUCKET).remove([path]);
-    } catch (e) { /* non-fatal */ }
+    } catch (e) { /* non-fatal — image deletion failure should not block UI */ }
   }
 
   return { upload: upload, remove: remove, BUCKET: BUCKET };
