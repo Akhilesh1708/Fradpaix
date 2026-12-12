@@ -50,6 +50,26 @@
     };
   }
 
+  function rowToCourse(row) {
+    return {
+      id: row.slug,
+      type: 'course',
+      category: row.category || 'Skiing',
+      title: row.title,
+      eyebrow: row.eyebrow || 'Winter · Courses',
+      region: row.region || '',
+      url: row.page_url || row.slug + '.html',
+      image: row.main_image || 'image7.jpg',
+      duration: row.duration || 'Multi-day',
+      difficulty: row.difficulty || 'Moderate',
+      badge: row.badge || 'COURSES',
+      price: row.price || 'Price on Request',
+      cardDesc: row.card_desc || row.hero_desc || '',
+      featuredHome: !!row.featured_home,
+      homeOrder: row.home_order != null ? row.home_order : 999
+    };
+  }
+
   function readCache() {
     try {
       var raw = localStorage.getItem(CACHE_KEY);
@@ -65,6 +85,27 @@
       localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), trips: trips }));
     } catch (e) { /* storage full — ignore */ }
   }
+
+  var COURSE_CACHE_KEY = 'fradpaix-courses-cache-v1';
+
+  function readCourseCache() {
+    try {
+      var raw = localStorage.getItem(COURSE_CACHE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (Date.now() - obj.t > CACHE_TTL) return null;
+      return obj.courses || [];
+    } catch (e) { return null; }
+  }
+
+  function writeCourseCache(courses) {
+    try {
+      localStorage.setItem(COURSE_CACHE_KEY, JSON.stringify({ t: Date.now(), courses: courses }));
+    } catch (e) { /* ignore */ }
+  }
+
+  // Synchronous: apply course cache so page renderers can use it immediately
+  window.FRADPAIX_COURSES = readCourseCache() || [];
 
   function applyIfValid(trips) {
     if (Array.isArray(trips) && trips.length) {
@@ -86,14 +127,17 @@
       var client = m.createClient(cfg.url, cfg.anonKey);
       return Promise.all([
         client.from('packages').select('*').eq('published', true),
-        client.from('expeditions').select('*').eq('published', true)
+        client.from('expeditions').select('*').eq('published', true),
+        client.from('courses').select('*').eq('published', true)
       ]);
     }).then(function (results) {
-      var pk = results[0], ex = results[1];
+      var pk = results[0], ex = results[1], cs = results[2];
       if (pk.error || ex.error) throw pk.error || ex.error;
       var trips = (pk.data || []).map(function (r) { return rowToTrip(r, 'trek'); })
         .concat((ex.data || []).map(function (r) { return rowToTrip(r, 'expedition'); }));
       if (trips.length) writeCache(trips);
+      var courses = (cs.data || []).map(rowToCourse);
+      if (courses.length) writeCourseCache(courses);
     }).catch(function (err) {
       console.warn('[fradpaix-data] background refresh failed (static data in use)', err);
     });
@@ -148,6 +192,23 @@
         return client.from('blogs').select('*').eq('published', true)
           .order('published_at', { ascending: false })
           .then(function (r) { return r.error ? [] : r.data || []; })
+          .catch(function () { return []; });
+      });
+    },
+
+    getCourses: function () {
+      return getClient().then(function (client) {
+        if (!client) return [];
+        return client.from('courses').select('*').eq('published', true).order('home_order')
+          .then(function (r) {
+            if (r.error) return [];
+            var courses = (r.data || []).map(rowToCourse);
+            if (courses.length) {
+              writeCourseCache(courses);
+              window.FRADPAIX_COURSES = courses;
+            }
+            return courses;
+          })
           .catch(function () { return []; });
       });
     },

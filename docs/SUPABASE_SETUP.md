@@ -185,3 +185,32 @@ GitHub; the existing Vercel deployment picks everything up. The new
 | `TURNSTILE_SECRET_KEY` | Supabase secrets | Server only |
 | `IP_HASH_SALT` | Supabase secrets | Server only |
 | `SUPABASE_SERVICE_ROLE_KEY` | Injected by platform | Server only — NEVER in browser |
+
+---
+
+## 13. CRM, Gear Inventory and Courses (migration 007)
+
+Run `supabase/migrations/007_crm_and_courses.sql` after 005/006. It adds:
+
+- **Enquiry pipeline** — statuses: pending → contacted → qualified → resolved → closed
+- **`inventory` + `inventory_checkouts`** — gear tracking with check-out/return,
+  admin-only (no public access)
+- **`courses`** — Skiing / Snowboarding / Ice Climbing courses, publicly
+  readable when published, seeded with the three course entries
+
+New admin pages: `/admin/courses.html`, `/admin/inventory.html`,
+`/admin/analytics.html`. New public pages: `skiing-courses.html`,
+`snowboarding-courses.html`, `ice-climbing-courses.html`, all linked from
+the nav "Skiing" dropdown and a new homepage "Courses" card slider.
+
+## 14. Retire the old CRM (after verification)
+
+Once the new admin CRM has your data, delete these legacy files (they
+leak customer PII via the JSONP Google Sheets sync):
+
+- `crm.html`, `crm-login.html`, `crm-analytics.html`, `crm-inventory.html`
+- `crm-auth.js`, `crm.js`, `crm-analytics.js`, `crm-inventory.js`
+- `google-apps-script.js`
+
+Also remove the Apps Script URL from `script.js` (search for
+`SHEETS_URL`) and the `ipapi.co` visitor tracking if desired.

@@ -27,7 +27,7 @@
     if (!ctx) return;
     var client = ctx.client;
     var layout = AdminLayout.init('settings');
-    AdminLayout.setUser(ctx.user);
+    AdminLayout.setUser(ctx);
     var c = layout.content;
 
     // ---- Settings form ----

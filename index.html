@@ -65,13 +65,20 @@
           </div>
         </li>
         <li class="nav__dropdown">
-          <a href="#" class="nav__drop-toggle">Skiing <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+                    <a href="skiing-courses.html" class="nav__drop-toggle">Skiing <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
           <div class="nav__submenu">
-            <div class="nav__submenu-empty">Coming soon</div>
-          </div>
-        </li>
+            <div class="nav__submenu-category">
+              <div class="nav__submenu-title">WINTER SNOW COURSES</div>
+              <div class="nav__submenu-desc">Certified instruction in the Himalayan winter</div>
+            </div>
+            <ul class="nav__submenu-items">
+              <li><a href="skiing-courses.html">Skiing Courses <span class="nav__submenu-altitude">Solang</span></a></li>
+              <li><a href="snowboarding-courses.html">Snowboarding Courses <span class="nav__submenu-altitude">Solang</span></a></li>
+              <li><a href="ice-climbing-courses.html">Ice Climbing Courses <span class="nav__submenu-altitude">Frozen Falls</span></a></li>
+            </ul>
+          </div>        </li>
         <li class="nav__dropdown">
-          <a href="#" class="nav__drop-toggle">Courses <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+          <a href="skiing-courses.html" class="nav__drop-toggle" style="pointer-events:none">Courses <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
           <div class="nav__submenu">
             <div class="nav__submenu-empty">Coming soon</div>
           </div>
@@ -250,6 +257,40 @@
 
       <div style="text-align:center;margin-top:48px">
         <a href="expedition.html" class="btn btn--ghost">View All Expeditions →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- COURSES -->
+  <section class="section" id="courses">
+    <div class="container">
+      <div class="section-header section-header--center">
+        <span class="section-eyebrow">Winter · Learn From Experts</span>
+        <h2 class="section-title">Courses</h2>
+        <p class="section-desc">Skiing, snowboarding and ice climbing — certified instruction in the Himalayan winter</p>
+      </div>
+
+      <!-- COURSES CARD SLIDER (dynamically populated from Supabase courses table) -->
+      <div class="cs__wrapper">
+        <div class="cs__viewport">
+          <div class="cs__track" id="cs-track-courses" data-dynamic="home-courses">
+
+          </div><!-- /.cs__track -->
+        </div>
+
+        <!-- Arrows -->
+        <button class="cs__arrow cs__arrow--prev" aria-label="Previous courses">‹</button>
+        <button class="cs__arrow cs__arrow--next" aria-label="Next courses">›</button>
+
+        <!-- Dots -->
+        <div class="cs__dots"></div>
+
+        <!-- Progress bar -->
+        <div class="cs__progress"><div class="cs__progress-fill"></div></div>
+      </div><!-- /.cs__wrapper -->
+
+      <div style="text-align:center;margin-top:48px">
+        <a href="skiing-courses.html" class="btn btn--ghost">Explore Courses →</a>
       </div>
     </div>
   </section>

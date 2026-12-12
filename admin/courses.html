@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Packages — Fradpaix Admin</title>
+  <title>Courses — Fradpaix Admin</title>
   <link rel="stylesheet" href="admin.css" />
   <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
 </head>
@@ -13,6 +13,21 @@
   <div id="admin-root"></div>
   <script src="admin-shared.js"></script>
   <script src="admin-layout.js"></script>
-  <script src="packages.js"></script>
+  <!-- Reuses the treks CRUD module, configured for the courses table -->
+  <script>
+    window.PKG_CONFIG = {
+      table: 'courses',
+      navId: 'courses',
+      label: 'Course',
+      labelPlural: 'Courses',
+      searchHint: 'Search courses…',
+      addLabel: '+ Add Course',
+      deleteNoun: 'Course',
+      imgFolder: 'courses',
+      // Courses have a category instead of trek-specific fields
+      fields: 'courses'
+    };
+  </script>
+  <script src="treks.js"></script>
 </body>
 </html>

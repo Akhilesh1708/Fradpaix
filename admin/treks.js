@@ -1,7 +1,8 @@
 /* ============================================================
-   FRADPAIX ADMIN — packages.js
-   Full CRUD for treks (packages table). Expeditions page reuses
-   this module against the expeditions table (see expeditions.js).
+   FRADPAIX ADMIN — treks.js
+   Full CRUD for treks (DB table: packages). The Expeditions
+   page reuses this module against the expeditions table
+   (via window.PKG_CONFIG in expeditions.html).
    ============================================================ */
 
 (function () {
@@ -9,20 +10,40 @@
 
   var CFG = Object.assign({
     table: 'packages',
-    navId: 'packages',
-    label: 'Package',
-    labelPlural: 'Packages',
-    searchHint: 'Search packages…',
-    addLabel: '+ Add Package',
-    deleteNoun: 'Package',
+    navId: 'treks',
+    label: 'Trek',
+    labelPlural: 'Treks',
+    searchHint: 'Search treks…',
+    addLabel: '+ Add Trek',
+    deleteNoun: 'Trek',
     imgFolder: 'packages'
   }, window.PKG_CONFIG || {});
   var TABLE = CFG.table;
 
   // Fields rendered in the edit/create modal.
   // key: DB column, label: form label, type: input type, full: full row
-  var FIELDS = [
-    { key: 'title',        label: 'Package Title *',        type: 'text',  full: false },
+  var FIELDS = CFG.fields === 'courses' ? [
+    { key: 'title',        label: 'Course Title *',          type: 'text',  full: false },
+    { key: 'slug',         label: 'Slug (URL identifier) *', type: 'text',  full: false, hint: 'Auto-generated from title if blank' },
+    { key: 'page_url',     label: 'Detail Page File',        type: 'text',  full: false, hint: 'e.g. skiing-courses.html' },
+    { key: 'category',     label: 'Category',               type: 'select', full: false,
+      options: ['Skiing', 'Snowboarding', 'Ice Climbing'] },
+    { key: 'region',       label: 'Location / Region',       type: 'text',  full: false },
+    { key: 'eyebrow',      label: 'Hero Eyebrow',            type: 'text',  full: false },
+    { key: 'duration',     label: 'Duration',                type: 'text',  full: false, hint: 'e.g. 5D/4N' },
+    { key: 'altitude',     label: 'Altitude',                type: 'text',  full: false, hint: 'e.g. 4,270 m' },
+    { key: 'difficulty',   label: 'Difficulty',              type: 'select', full: false,
+      options: ['Easy', 'Moderate', 'Hard', 'Advance'] },
+    { key: 'badge',        label: 'Card Badge',              type: 'text',  full: false, hint: 'e.g. COURSES' },
+    { key: 'price',        label: 'Display Price',           type: 'text',  full: false, hint: 'e.g. ₹18,500 or Price on Request' },
+    { key: 'hero_price',   label: 'Hero Price',               type: 'text',  full: false },
+    { key: 'hero_desc',    label: 'Hero Description',         type: 'textarea', full: true },
+    { key: 'card_desc',    label: 'Card Description',         type: 'textarea', full: true },
+    { key: 'featured_home', label: 'Show on Homepage Cards',  type: 'checkbox' },
+    { key: 'home_order',   label: 'Homepage Order',           type: 'number', full: false },
+    { key: 'published',    label: 'Published (visible to visitors)', type: 'checkbox' }
+  ] : [
+    { key: 'title',        label: 'Trek Title *',            type: 'text',  full: false },
     { key: 'slug',         label: 'Slug (URL identifier) *', type: 'text',  full: false, hint: 'Auto-generated from title if blank' },
     { key: 'page_url',     label: 'Detail Page File',        type: 'text',  full: false, hint: 'e.g. hampta-pass.html (leave blank for none)' },
     { key: 'region',       label: 'Location / Region',       type: 'text',  full: false },
@@ -50,7 +71,7 @@
     if (!ctx) return;
     state.client = ctx.client;
     var layout = AdminLayout.init(CFG.navId);
-    AdminLayout.setUser(ctx.user);
+    AdminLayout.setUser(ctx);
     buildUI(layout.content);
     await load();
   }
@@ -194,6 +215,19 @@
       '<img id="img-preview" style="width:120px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--a-border)" alt="main image preview" />' +
       '<input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" style="width:auto;min-height:0" />' +
       '</div><div style="font-size:0.72rem;color:var(--a-muted);margin-top:4px">JPG/PNG/WebP up to 5 MB. Uploads go to Supabase Storage.</div></div>' +
+      // Gallery images section
+      '<div class="full"><label style="margin-bottom:8px;display:block">Gallery Images</label>' +
+      '<div id="gal-items" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px"></div>' +
+      '<div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:6px">' +
+      '<div><label style="font-size:0.78rem;text-transform:none;margin-bottom:4px;display:block">Add images (multi-select)</label>' +
+      '<input type="file" id="gal-files" accept="image/jpeg,image/png,image/webp" multiple style="width:auto;min-height:0" /></div>' +
+      '<div><label style="font-size:0.78rem;text-transform:none;margin-bottom:4px;display:block">Shared caption (optional)</label>' +
+      '<input type="text" id="gal-cap" placeholder="e.g. Base camp view" style="width:200px" /></div>' +
+      '<button type="button" class="btn btn--ghost btn--sm" id="gal-upload-btn" style="margin-bottom:0">Upload &amp; Add</button>' +
+      '</div>' +
+      '<div id="gal-progress" style="font-size:0.78rem;color:var(--a-muted);margin-top:6px"></div>' +
+      '<div style="font-size:0.72rem;color:var(--a-muted);margin-top:4px">These images appear in the Gallery tab on the trek/expedition detail page.</div>' +
+      '</div>' +
       '<div class="field-error" id="form-err" style="grid-column:1/-1"></div>' +
       '</form>';
 
@@ -226,6 +260,73 @@
       }
     });
 
+    // ---- Gallery images ----
+    // galItems: array of {src, caption} — mirrors the DB gallery JSONB
+    var galItems = isEdit && Array.isArray(row.gallery) ? row.gallery.slice() : [];
+
+    function renderGalItems() {
+      var host = modal.root.querySelector('#gal-items');
+      host.innerHTML = '';
+      if (!galItems.length) {
+        host.innerHTML = '<span style="font-size:0.8rem;color:var(--a-muted)">No gallery images yet.</span>';
+        return;
+      }
+      galItems.forEach(function (item, idx) {
+        var card = document.createElement('div');
+        card.style.cssText = 'position:relative;width:110px';
+        var thumb = document.createElement('div');
+        thumb.style.cssText = 'width:110px;height:72px;background-size:cover;background-position:center;border-radius:6px;border:1px solid var(--a-border)';
+        thumb.style.backgroundImage = 'url("' + item.src + '")';
+
+        var cap = document.createElement('input');
+        cap.type = 'text';
+        cap.value = item.caption || '';
+        cap.placeholder = 'Caption';
+        cap.style.cssText = 'width:100%;font-size:0.72rem;min-height:0;padding:4px 6px;margin-top:4px';
+        cap.addEventListener('input', function () { galItems[idx].caption = cap.value; });
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.textContent = '✕';
+        del.title = 'Remove';
+        del.style.cssText = 'position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:11px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
+        del.addEventListener('click', function () {
+          galItems.splice(idx, 1);
+          renderGalItems();
+        });
+
+        card.append(thumb, cap, del);
+        host.appendChild(card);
+      });
+    }
+    renderGalItems();
+
+    modal.root.querySelector('#gal-upload-btn').addEventListener('click', async function () {
+      var files = Array.from(modal.root.querySelector('#gal-files').files || []);
+      if (!files.length) { Toast.err('Select at least one image.'); return; }
+      var cap = (modal.root.querySelector('#gal-cap').value || '').trim();
+      var prog = modal.root.querySelector('#gal-progress');
+      var btn = modal.root.querySelector('#gal-upload-btn');
+      btn.disabled = true;
+      prog.textContent = 'Uploading…';
+
+      var ok = 0;
+      for (var i = 0; i < files.length; i++) {
+        try {
+          var up = await ImageUpload.upload(files[i], CFG.imgFolder + '-gallery');
+          galItems.push({ src: up.url, caption: cap });
+          ok++;
+        } catch (err) {
+          Toast.err('Failed: ' + (err.message || files[i].name));
+        }
+      }
+      prog.textContent = ok + ' image' + (ok === 1 ? '' : 's') + ' added.';
+      btn.disabled = false;
+      modal.root.querySelector('#gal-files').value = '';
+      modal.root.querySelector('#gal-cap').value = '';
+      renderGalItems();
+    });
+
     modal.root.querySelector('#pkg-form').addEventListener('submit', async function (e) {
       e.preventDefault();
       var err = modal.root.querySelector('#form-err');
@@ -246,6 +347,7 @@
       payload.title = title;
       payload.slug = slugify(fval('fld-slug') || title);
       if (preview.dataset.newUrl) payload.main_image = preview.dataset.newUrl;
+      payload.gallery = galItems;
 
       // Persist
       var res;

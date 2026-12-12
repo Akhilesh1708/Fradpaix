@@ -6,25 +6,39 @@
 
 var AdminLayout = (function () {
   var NAV = [
-    { id: 'dashboard',    label: 'Dashboard',    ico: '▤', href: 'dashboard.html' },
-    { id: 'packages',     label: 'Packages',     ico: '⛰', href: 'packages.html' },
-    { id: 'expeditions',  label: 'Expeditions',  ico: '▲', href: 'expeditions.html' },
-    { id: 'gallery',      label: 'Gallery',      ico: '▣', href: 'gallery.html' },
-    { id: 'blogs',        label: 'Blogs',        ico: '✎', href: 'blogs.html' },
-    { id: 'testimonials', label: 'Testimonials', ico: '★', href: 'testimonials.html' },
-    { id: 'enquiries',    label: 'Enquiries',    ico: '✉', href: 'enquiries.html' },
-    { id: 'settings',     label: 'Settings',     ico: '⚙', href: 'settings.html' }
+    { id: 'dashboard',    label: 'Dashboard',       ico: '▤', href: 'dashboard.html' },
+    { id: 'treks',        label: 'Treks',            ico: '⛰', href: 'treks.html' },
+    { id: 'expeditions',  label: 'Expeditions',     ico: '▲', href: 'expeditions.html' },
+    { id: 'courses',      label: 'Courses',         ico: '❄', href: 'courses.html' },
+    { id: 'gallery',      label: 'Gallery',         ico: '▣', href: 'gallery.html' },
+    { id: 'blogs',        label: 'Blogs',            ico: '✎', href: 'blogs.html' },
+    { id: 'testimonials', label: 'Testimonials',    ico: '★', href: 'testimonials.html' },
+    { id: 'crm',          label: 'CRM / Leads',     ico: '👥', href: 'crm.html' },
+    { id: 'enquiries',    label: 'Enquiries',       ico: '✉', href: 'enquiries.html' },
+    { id: 'inventory',    label: 'Gear Inventory',  ico: '🎒', href: 'inventory.html' },
+    { id: 'analytics',    label: 'Analytics',       ico: '📊', href: 'analytics.html' },
+    { id: 'settings',     label: 'Settings',        ico: '⚙', href: 'settings.html' }
   ];
 
   var TITLES = {
-    dashboard: 'Dashboard', packages: 'Packages (Treks)', expeditions: 'Expeditions',
-    gallery: 'Gallery', blogs: 'Blog Posts', testimonials: 'Testimonials',
-    enquiries: 'Customer Enquiries', settings: 'Website Settings'
+    dashboard: 'Dashboard', treks: 'Treks', expeditions: 'Expeditions',
+    courses: 'Courses', gallery: 'Gallery', blogs: 'Blog Posts',
+    testimonials: 'Testimonials', crm: 'CRM — Lead Management',
+    enquiries: 'Customer Enquiries',
+    inventory: 'Gear Inventory', analytics: 'Analytics', settings: 'Website Settings'
   };
 
+  /* init() can be called before auth resolves to build the shell immediately.
+     Pass activeId to highlight the correct nav item.
+     setUser() updates the user display once auth resolves.
+     Calling init() twice on the same root is a no-op after the first call. */
   function init(activeId) {
     var root = document.getElementById('admin-root');
     if (!root) return;
+    // Idempotent — if already wrapped, just return the existing content div
+    if (root.querySelector('.admin-shell')) {
+      return { sidebar: root.querySelector('.sidebar'), content: root.querySelector('.content') };
+    }
 
     var shell = document.createElement('div');
     shell.className = 'admin-shell';
@@ -88,6 +102,7 @@ var AdminLayout = (function () {
     // ---- Logout ----
     var logout = document.getElementById('admin-logout');
     if (logout) logout.addEventListener('click', async function () {
+      AdminGuard.clearCache();
       try {
         var client = await sb();
         await client.auth.signOut();
@@ -98,17 +113,20 @@ var AdminLayout = (function () {
     return { sidebar: sidebar, content: content };
   }
 
-  function setUser(user) {
+  function setUser(identity) {
+    // identity = { user, admin } from AdminGuard.requireAdmin()
     var el = document.getElementById('admin-user');
-    if (el && user) {
-      el.innerHTML = ''; // safe text nodes
-      var strong = document.createElement('strong');
-      strong.textContent = user.email || 'Administrator';
-      el.appendChild(strong);
-      var span = document.createElement('span');
-      span.textContent = 'Signed in';
-      el.appendChild(span);
-    }
+    if (!el || !identity) return;
+    el.innerHTML = '';
+    var strong = document.createElement('strong');
+    strong.textContent =
+      (identity.admin && identity.admin.name) ||
+      (identity.user && identity.user.email) ||
+      'Administrator';
+    el.appendChild(strong);
+    var span = document.createElement('span');
+    span.textContent = (identity.user && identity.user.email) || '';
+    el.appendChild(span);
   }
 
   return { init: init, setUser: setUser };

@@ -116,8 +116,11 @@
   background-position: center;
   transition: transform 0.6s ease;
   position: relative;
+  display: block;        /* ensures <a> wrappers don't collapse height */
 }
 .trip-detail-card:hover .trip-detail-card__img { transform: scale(1.05); }
+/* Make sure <a> wrappers around the image div don't collapse */
+.trip-detail-card > a { display: block; overflow: hidden; }
 .trip-detail-card__badge {
   position: absolute;
   top: 14px;
@@ -886,4 +889,87 @@
 @media (max-width: 480px) {
   .faq-btn { font-size: 0.88rem; padding: 16px 0; }
   .faq-answer p { font-size: 0.85rem; }
+}
+
+/* =========================================================
+   MOBILE OPTIMISATION — additional rules (appended)
+   ========================================================= */
+
+/* ---- Trip listing page: card stats 2-col on phones ---- */
+@media (max-width: 480px) {
+  .trip-detail-card__stats { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .trip-stat { padding: 8px 10px; }
+}
+
+/* ---- Trip detail card full-width CTA on phones ---- */
+@media (max-width: 400px) {
+  .trip-detail-card__price { flex-direction: column; gap: 2px; }
+  .trip-detail-card__price-val { font-size: 1.1rem; }
+}
+
+/* ---- Breadcrumb wrap ---- */
+@media (max-width: 480px) {
+  .breadcrumb { font-size: 0.72rem; gap: 4px; flex-wrap: wrap; }
+}
+
+/* ---- Section header on listing pages ---- */
+@media (max-width: 480px) {
+  .section-header { text-align: center; margin-bottom: 28px; }
+  .section-sub { font-size: 0.88rem; }
+}
+
+/* ---- Enquiry strip contacts ---- */
+@media (max-width: 480px) {
+  .enquiry-strip__contacts { gap: 8px; }
+  .enquiry-strip__contact { font-size: 0.82rem; }
+}
+
+/* ---- About pillars list ---- */
+@media (max-width: 540px) {
+  .about__pillars { gap: 18px; }
+  .about__pillars li { gap: 12px; }
+  .about__pillars svg { width: 20px; height: 20px; flex-shrink: 0; }
+}
+
+/* ---- Trekking / expedition listing hero buttons ---- */
+@media (max-width: 480px) {
+  .trek-hero-badges { gap: 6px; margin-top: 16px; }
+  .trek-badge { font-size: 0.68rem; padding: 4px 10px; }
+}
+
+/* ---- Gallery page grid on phones ---- */
+@media (max-width: 400px) {
+  .gallery__grid { gap: 4px; }
+}
+
+/* ---- Courses / ski pages ---- */
+@media (max-width: 540px) {
+  .ski-highlights { grid-template-columns: 1fr; }
+  .ski-info-box { padding: 20px 16px; }
+}
+
+/* ---- booking.html form ---- */
+@media (max-width: 540px) {
+  .booking-page__inner { padding: 28px 16px; }
+  .booking-page__grid  { grid-template-columns: 1fr; gap: 20px; }
+  .booking-step { padding: 20px 16px; }
+}
+
+/* ---- contact.html ---- */
+@media (max-width: 480px) {
+  .contact-page__hero-title { font-size: clamp(1.8rem, 9vw, 2.4rem); }
+  .contact-info-grid { grid-template-columns: 1fr; gap: 16px; }
+  .contact-info-item { padding: 20px 16px; }
+}
+
+/* ---- about.html ---- */
+@media (max-width: 480px) {
+  .about-hero__title { font-size: clamp(1.8rem, 9vw, 2.4rem); }
+  .about-stats-bar { flex-wrap: wrap; gap: 20px; }
+  .about-stat { min-width: calc(50% - 10px); }
+}
+
+/* ---- Floating WA button clear of bottom bar ---- */
+@media (max-width: 480px) {
+  .wa-float { bottom: 16px; right: 14px; }
 }

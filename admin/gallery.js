@@ -15,7 +15,7 @@
     if (!ctx) return;
     state.client = ctx.client;
     var layout = AdminLayout.init('gallery');
-    AdminLayout.setUser(ctx.user);
+    AdminLayout.setUser(ctx);
     var c = layout.content;
 
     // ---- Upload panel ----

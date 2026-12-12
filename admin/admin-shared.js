@@ -1,12 +1,12 @@
 /* ============================================================
    FRADPAIX ADMIN — admin-shared.js
-   Shared: Supabase client, auth guard, admin check, helpers.
-   Every admin page includes this once, before its page JS.
+   Shared: Supabase client, auth guard (admins-table based),
+   helpers. Every admin page includes this once, before its JS.
    ============================================================ */
 
 // ---- Configuration (same publishable key as public site) ----
-var ADMIN_SUPABASE_URL = 'PASTE_YOUR_SUPABASE_PROJECT_URL_HERE';
-var ADMIN_SUPABASE_ANON_KEY = 'PASTE_YOUR_SUPABASE_ANON_PUBLISHABLE_KEY_HERE';
+var ADMIN_SUPABASE_URL = 'https://okadpjoeyhkpohbbomoq.supabase.co';
+var ADMIN_SUPABASE_ANON_KEY = 'sb_publishable_13r8BK1MMBgMWRY3p5Lp4Q_GswAGpvh';
 
 function adminSupabaseReady() {
   return ADMIN_SUPABASE_URL && !/^PASTE_/.test(ADMIN_SUPABASE_URL) &&
@@ -31,49 +31,104 @@ function sb() {
 }
 
 /* ============================================================
-   AUTH GUARD — every admin page (except login) calls:
-     AdminGuard.requireAdmin()
-   Redirects to login.html when not signed in, and to
-   login.html?denied=1 when signed in but not an admin.
+   AUTH GUARD — with sessionStorage cache for speed
+
+   On first visit:  Supabase getUser() + admins table lookup (~600ms)
+   On return visit: sessionStorage cache hit — instant, then
+                    re-verify in background every 5 minutes.
+
+   Flow:
+   1. Check sessionStorage for a valid cached admin session.
+      If present: render immediately, re-verify silently.
+   2. If no cache: do full Supabase auth check, cache result.
+   3. If not signed in → redirect to login.html
+   4. If signed in but not in admins table → redirect login.html?denied=1
    ============================================================ */
 var AdminGuard = (function () {
-  async function requireAdmin() {
-    var client;
-    try { client = await sb(); } catch (e) { showFatal(e.message); return null; }
 
-    var sess = await client.auth.getSession();
-    if (!sess || !sess.data || !sess.data.session) {
-      window.location.replace('login.html');
-      return null;
-    }
+  var CACHE_KEY = 'fradpaix-admin-session-v1';
+  var CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 
-    // Confirm the user is an admin via the admins table.
-    // RLS on admins has NO policies, so only the service role can read
-    // it — instead we verify with a harmless admin-only query.
-    var user = sess.data.session.user;
-    var isAdm = false;
+  function readCache() {
     try {
-      // Any admin-only table works as a probe: anonymous reads are
-      // denied, admin reads succeed.
-      var res = await client.from('enquiries').select('id').limit(1);
-      isAdm = !res.error;
-    } catch (e) { isAdm = false; }
+      var raw = sessionStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (!obj || !obj.admin || !obj.user) return null;
+      if (Date.now() - obj.t > CACHE_TTL) return null;
+      return obj;
+    } catch (e) { return null; }
+  }
 
-    if (!isAdm) {
-      await client.auth.signOut();
-      window.location.replace('login.html?denied=1');
+  function writeCache(user, adminRow) {
+    try {
+      sessionStorage.setItem(CACHE_KEY, JSON.stringify({
+        t: Date.now(),
+        user: { id: user.id, email: user.email },
+        admin: adminRow
+      }));
+    } catch (e) { /* storage full — ignore */ }
+  }
+
+  function clearCache() {
+    try { sessionStorage.removeItem(CACHE_KEY); } catch (e) {}
+  }
+
+  async function fullCheck() {
+    var client;
+    try { client = await sb(); } catch (cfgErr) { showFatal(cfgErr.message); return null; }
+
+    // 1. Authenticated?
+    var res = await client.auth.getUser();
+    var user = res.error ? null : (res.data && res.data.user);
+    if (!user) { clearCache(); window.location.replace('login.html'); return null; }
+
+    // 2. In admins table?
+    var ar = await client.from('admins').select('id, email, name')
+      .eq('user_id', user.id).limit(1);
+    if (ar.error) {
+      showFatal('Could not verify administrator status. Run the SQL migrations (docs/SUPABASE_SETUP.md) and refresh.');
       return null;
     }
-    return { client: client, user: user };
+    var adminRow = ar.data && ar.data.length ? ar.data[0] : null;
+    if (!adminRow) {
+      clearCache(); await client.auth.signOut(); window.location.replace('login.html?denied=1'); return null;
+    }
+    writeCache(user, adminRow);
+    return { client: client, user: user, admin: adminRow };
   }
+
+  async function requireAdmin() {
+    // Try cache first — build client in parallel
+    var cached  = readCache();
+    var clientP = sb().catch(function () { return null; });
+
+    if (cached) {
+      // Return immediately with cached identity; re-verify silently
+      var client = await clientP;
+      if (!client) { showFatal('Supabase not configured.'); return null; }
+      var ctx = { client: client, user: cached.user, admin: cached.admin };
+      // Background re-verify (don't block render)
+      fullCheck().then(function (fresh) {
+        if (!fresh) return; // redirect already happened if auth failed
+        // Extend cache on successful re-verify
+      }).catch(function () {});
+      return ctx;
+    }
+
+    // No cache — full check (shows blank page until done, unavoidable on first load)
+    return fullCheck();
+  }
+
   function showFatal(msg) {
     document.body.innerHTML =
-      '<div style="font-family:sans-serif;padding:60px 20px;text-align:center;color:#334">' +
-      '<h2 style="margin-bottom:8px">Configuration required</h2>' +
-      '<p style="color:#667;max-width:520px;margin:0 auto 20px">' +
+      '<div style="font-family:sans-serif;padding:60px 20px;text-align:center;color:#c8d6ea;background:#040a12;min-height:100vh">' +
+      '<h2 style="margin-bottom:8px;color:#fff">Configuration required</h2>' +
+      '<p style="color:#7f8ba0;max-width:520px;margin:0 auto 20px">' +
       escapeHtml(msg) + '</p></div>';
   }
-  return { requireAdmin: requireAdmin };
+
+  return { requireAdmin: requireAdmin, clearCache: clearCache };
 })();
 
 // escapeHtml — REQUIRED for all untrusted content rendered in admin
@@ -192,7 +247,7 @@ var ImageUpload = (function () {
   return { upload: upload, remove: remove, BUCKET: BUCKET };
 })();
 
-// ---- Table sorting/filter helper ----
+// ---- Table search helper ----
 function filterRows(rows, q, fields) {
   if (!q) return rows;
   q = q.toLowerCase();

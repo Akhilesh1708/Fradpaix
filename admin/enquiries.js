@@ -9,14 +9,15 @@
   'use strict';
 
   var state = { client: null, rows: [] };
-  var STATUS_NEXT = { pending: 'contacted', contacted: 'resolved', resolved: 'contacted' };
+  var STATUSES = ['pending', 'contacted', 'qualified', 'resolved', 'closed'];
+  var STATUS_PILL = { pending: 'warn', contacted: 'info', qualified: 'info', resolved: 'ok', closed: 'ok' };
 
   async function main() {
     var ctx = await AdminGuard.requireAdmin();
     if (!ctx) return;
     state.client = ctx.client;
     var layout = AdminLayout.init('enquiries');
-    AdminLayout.setUser(ctx.user);
+    AdminLayout.setUser(ctx);
     var c = layout.content;
 
     var panel = document.createElement('div');
@@ -25,9 +26,8 @@
       '<div class="panel__head"><div class="toolbar">' +
       '<input type="search" id="q" placeholder="Search name / email / subject…" />' +
       '<select id="f-status"><option value="">All statuses</option>' +
-      '<option value="pending">Pending</option>' +
-      '<option value="contacted">Contacted</option>' +
-      '<option value="resolved">Resolved</option></select>' +
+      STATUSES.map(function (s) { return '<option value="' + s + '">' + s + '</option>'; }).join('') +
+      '</select>' +
       '</div><button class="btn btn--ghost" id="btn-refresh">⟳ Refresh</button></div>' +
       '<div class="panel__body" id="list" style="padding:0"></div>';
     c.appendChild(panel);
@@ -95,18 +95,23 @@
 
       var tdSt = document.createElement('td');
       var pill = document.createElement('span');
-      pill.className = 'pill pill--' +
-        (row.status === 'pending' ? 'warn' : row.status === 'contacted' ? 'info' : 'ok');
+      pill.className = 'pill pill--' + (STATUS_PILL[row.status] || 'warn');
       pill.textContent = row.status;
       tdSt.appendChild(pill);
 
       var tdA = document.createElement('td');
       tdA.style.whiteSpace = 'nowrap';
-      var bNext = btn('→ ' + (STATUS_NEXT[row.status] || 'contacted'), 'btn--ghost', function () {
-        setStatus(row, STATUS_NEXT[row.status] || 'contacted');
-      });
+      // Status advance: pending → contacted → qualified → resolved → closed
+      var order = ['pending', 'contacted', 'qualified', 'resolved', 'closed'];
+      var nextIdx = order.indexOf(row.status) + 1;
+      var nextLabel = nextIdx < order.length ? order[nextIdx] : null;
+      if (nextLabel) {
+        var bNext = btn('→ ' + nextLabel, 'btn--ghost', function () { setStatus(row, nextLabel); });
+        tdA.appendChild(bNext);
+        tdA.appendChild(document.createTextNode(' '));
+      }
       var bDel = btn('Delete', 'btn--danger', function () { removeRow(row); });
-      tdA.append(bNext, ' ', bDel);
+      tdA.appendChild(bDel);
 
       tr.append(tdC, tdS, tdD, tdSt, tdA);
       tbody.appendChild(tr);
@@ -163,6 +168,31 @@
       kv('Source page', row.source),
       kv('Message', row.message)
     );
+
+    // Status selector in the detail modal
+    var statusRow = document.createElement('div');
+    statusRow.style.cssText = 'display:flex;align-items:center;gap:10px;margin-top:16px';
+    var lbl = document.createElement('label');
+    lbl.style.cssText = 'font-size:0.72rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--a-muted)';
+    lbl.textContent = 'Set status:';
+    var sel = document.createElement('select');
+    sel.style.width = '160px';
+    STATUSES.forEach(function (s) {
+      var o = document.createElement('option');
+      o.value = s; o.textContent = s;
+      if (s === row.status) o.selected = true;
+      sel.appendChild(o);
+    });
+    sel.addEventListener('change', async function () {
+      var res = await state.client.from('enquiries')
+        .update({ status: sel.value }).eq('id', row.id);
+      if (res.error) { Toast.err(res.error.message); return; }
+      Toast.ok('Marked as ' + sel.value + '.');
+      modal.close();
+      await load();
+    });
+    statusRow.append(lbl, sel);
+    body.appendChild(statusRow);
 
     modal.root.querySelector('#d-close').addEventListener('click', modal.close);
   }

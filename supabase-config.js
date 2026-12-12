@@ -10,11 +10,12 @@
    ============================================================ */
 
 window.FRADPAIX_SUPABASE = {
-  url: 'https://okadpjoeyhkpohbbomoq.supabase.co/rest/v1/',
+  // Project root URL — no /rest/v1 suffix (the SDK adds API paths itself)
+  url: 'https://okadpjoeyhkpohbbomoq.supabase.co',
   anonKey: 'sb_publishable_13r8BK1MMBgMWRY3p5Lp4Q_GswAGpvh',
   // Your deployed Edge Function URL (shown in Supabase Dashboard →
   // Edge Functions → submit-enquiry after you deploy it)
-  enquiryEndpoint: 'PASTE_YOUR_EDGE_FUNCTION_URL_HERE',
+  enquiryEndpoint: 'https://okadpjoeyhkpohbbomoq.supabase.co/functions/v1/submit-enquiry',
 };
 
 // Edge Function URL helper (public website uses this to submit enquiries)

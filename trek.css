@@ -1370,3 +1370,47 @@
   .trek-gallery-grid { grid-template-columns: 1fr; }
   .trek-gallery-img { height: 210px; }
 }
+
+/* =========================================================
+   MOBILE OPTIMISATION — additional rules (appended)
+   ========================================================= */
+
+/* ---- Tabs: prevent tab text from wrapping ---- */
+.trek-tab { white-space: nowrap; flex-shrink: 0; }
+
+/* ---- Stats bar icon column: hide on very small screens ---- */
+@media (max-width: 360px) {
+  .trek-qstat__icon { display: none; }
+  .trek-qstat { padding: 10px 8px; }
+}
+
+/* ---- Trek body main: full width on all mobile ---- */
+@media (max-width: 768px) {
+  .trek-body { display: block; padding: 0 16px 48px; }
+  .trek-panel { padding-top: 28px; }
+  .trek-sticky-sidebar { margin-top: 40px; }
+  .trek-book-card { padding: 22px 18px; }
+}
+
+/* ---- Gear season grid: 2-col on tablet ---- */
+@media (max-width: 860px) {
+  .trek-gear-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* ---- Section title padding on phones ---- */
+@media (max-width: 480px) {
+  .trek-section-title { font-size: 1.15rem; margin-bottom: 16px; }
+}
+
+/* ---- Include/exclude grid: stack on phones ---- */
+@media (max-width: 480px) {
+  .inc-exc-grid { grid-template-columns: 1fr; gap: 16px; }
+  .inc-exc-box  { padding: 20px 16px; }
+  .inc-exc-box h3 { font-size: 0.8rem; margin-bottom: 14px; }
+}
+
+/* ---- Touch: bigger tap areas on booking button ---- */
+@media (hover: none) and (pointer: coarse) {
+  .trek-book-btn, .trek-enquire-btn { min-height: 48px; }
+  .trek-tab { min-height: 44px; display: flex; align-items: center; }
+}

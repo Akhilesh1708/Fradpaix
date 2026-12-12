@@ -505,7 +505,10 @@ if (backToTop) {
       const label = alt ? `${t.title} (${alt})` : t.title;
       return `<option value="${esc(label)}">${esc(label)}</option>`;
     }).join('');
-    sel.innerHTML = `<option value="">— Select a trek / expedition —</option>${opts}<option value="Other / Custom">Other / Custom</option>`;
+    // Course options (from Supabase cache, if present)
+    const courseOpts = (window.FRADPAIX_COURSES || []).map(c =>
+      `<option value="${esc(c.title)}">${esc(c.title)}</option>`).join('');
+    sel.innerHTML = `<option value="">— Select a trek / expedition —</option>${opts}${courseOpts}<option value="Other / Custom">Other / Custom</option>`;
     if (currentVal) sel.value = currentVal;
   });
 })();

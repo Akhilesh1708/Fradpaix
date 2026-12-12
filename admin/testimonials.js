@@ -13,7 +13,7 @@
     if (!ctx) return;
     state.client = ctx.client;
     var layout = AdminLayout.init('testimonials');
-    AdminLayout.setUser(ctx.user);
+    AdminLayout.setUser(ctx);
     var c = layout.content;
 
     var panel = document.createElement('div');

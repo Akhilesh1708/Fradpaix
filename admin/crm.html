@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>CRM — Fradpaix Admin</title>
+  <link rel="stylesheet" href="admin.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+/* =========================================================
+   CRM panel — dark navy theme, scoped inside .crm-wrap
+   so it doesn't conflict with admin.css
+========================================================= */
+.crm-wrap {
+  background: #040a12;
+  min-height: calc(100vh - 60px);
+  padding: 0;
+  color: #c8d6ea;
+  margin: -24px;          /* bleed edge-to-edge inside .content */
+  padding: 24px 28px 60px;
+}
+
+/* ---- Page header ---- */
+.crm-page-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 20px; margin-bottom: 28px; flex-wrap: wrap;
+}
+.crm-page-header h1 {
+  font-family: var(--ff-serif, 'Josefin Sans', sans-serif);
+  font-size: clamp(1.5rem,3vw,2rem); color: #fff; margin-bottom: 4px;
+}
+.crm-page-header p { color: #7f8ba0; font-size: .88rem; }
+.crm-page-header__actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* ---- Stat cards ---- */
+.crm-stats {
+  display: grid; grid-template-columns: repeat(5, 1fr);
+  gap: 14px; margin-bottom: 28px;
+}
+.crm-stat {
+  background: #02050d; border: 1px solid #0f1e36; border-radius: 14px;
+  padding: 18px 20px; position: relative; overflow: hidden;
+}
+.crm-stat::before {
+  content: ''; position: absolute; top: 0; left: 0;
+  width: 3px; height: 100%; background: var(--stat-color, #2c4fc4);
+}
+.crm-stat__label {
+  font-size: .68rem; font-weight: 700; letter-spacing: .12em;
+  text-transform: uppercase; color: #7f8ba0; margin-bottom: 10px;
+}
+.crm-stat__value {
+  font-family: var(--ff-serif, 'Josefin Sans', sans-serif);
+  font-size: 2rem; font-weight: 700; color: #fff; line-height: 1;
+}
+.crm-stat__sub { font-size: .72rem; color: #7f8ba0; margin-top: 6px; }
+
+/* ---- Toolbar ---- */
+.crm-toolbar {
+  display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;
+}
+.crm-toolbar__search {
+  flex: 1; min-width: 200px; height: 42px;
+  background: #02050d; border: 1px solid #1a2b47; border-radius: 9px;
+  color: #fff; padding: 0 14px; font: 400 .88rem var(--ff-sans, sans-serif);
+}
+.crm-toolbar__search:focus { outline: none; border-color: #2f7df6; }
+.crm-toolbar__select {
+  height: 42px; background: #02050d; border: 1px solid #1a2b47;
+  border-radius: 9px; color: #fff; padding: 0 14px; font: 400 .88rem var(--ff-sans, sans-serif);
+  cursor: pointer;
+}
+.crm-sort-btn {
+  height: 42px; padding: 0 14px; background: #02050d;
+  border: 1px solid #1a2b47; border-radius: 9px;
+  color: #7f8ba0; font: 400 .82rem var(--ff-sans, sans-serif); cursor: pointer;
+  white-space: nowrap; transition: all .18s;
+}
+.crm-sort-btn:hover, .crm-sort-btn.active { border-color: #2f7df6; color: #fff; }
+
+/* ---- Add Lead Panel ---- */
+.crm-add-panel {
+  background: #02050d; border: 1px solid #0f2a1a;
+  border-radius: 14px; padding: 24px 28px; margin-bottom: 24px;
+  background-image: linear-gradient(135deg, #02050d, #050f08);
+}
+.crm-add-panel__header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 18px;
+}
+.crm-add-panel__header h3 {
+  font-family: var(--ff-serif, 'Josefin Sans', sans-serif);
+  font-size: 1.1rem; color: #fff;
+}
+.crm-add-panel__links { display: flex; gap: 10px; }
+.crm-add-form {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr 1fr 1fr auto;
+  gap: 10px; align-items: end;
+}
+.crm-add-form label {
+  display: block; color: #7f8ba0; font-size: .68rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; margin-bottom: 5px;
+}
+.crm-add-form input,
+.crm-add-form select {
+  width: 100%; height: 40px; background: #010308;
+  border: 1px solid #1a2b47; border-radius: 8px;
+  color: #fff; padding: 0 12px; font: 400 .83rem var(--ff-sans, sans-serif);
+}
+.crm-add-form input:focus, .crm-add-form select:focus {
+  outline: none; border-color: #2f7df6;
+}
+
+/* ---- Lead list ---- */
+.crm-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---- Lead card ---- */
+.crm-lead-card {
+  background: #02050d; border: 1px solid #0f1e36;
+  border-radius: 12px; padding: 0; overflow: hidden;
+  transition: border-color .18s;
+}
+.crm-lead-card:hover { border-color: #1a2b47; }
+.crm-lead-card__top {
+  display: grid; grid-template-columns: 3px 1fr auto; min-height: 90px;
+}
+.crm-lead-card__stripe { width: 3px; }
+
+.status--New       .crm-lead-card__stripe { background: #2c4fc4; }
+.status--Contacted .crm-lead-card__stripe { background: #b88a00; }
+.status--Qualified .crm-lead-card__stripe { background: #7aaef5; }
+.status--Confirmed .crm-lead-card__stripe { background: #2e7d32; }
+.status--Closed    .crm-lead-card__stripe { background: #555; }
+
+.crm-lead-card__main {
+  padding: 16px 20px; display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start;
+}
+.crm-lead-card__identity { min-width: 180px; flex: 1.5; }
+.crm-lead-card__name { font-size: 1rem; font-weight: 600; color: #fff; margin-bottom: 3px; }
+.crm-lead-card__source { font-size: .72rem; color: #7f8ba0; letter-spacing: .06em; text-transform: uppercase; }
+.crm-lead-card__trip { font-size: .83rem; color: #abc4e7; margin-top: 6px; font-weight: 500; }
+.crm-lead-card__date { color: #4a6280; font-size: .78rem; }
+
+.crm-lead-card__contact { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+.crm-lead-card__contact a { font-size: .85rem; color: #7aaef5; text-decoration: none; }
+.crm-lead-card__contact a:hover { text-decoration: underline; }
+
+.crm-lead-card__details { flex: 2; min-width: 180px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-content: flex-start; }
+.crm-detail-chip {
+  font-size: .75rem; color: #7f8ba0; background: #060e1a;
+  border: 1px solid #0f1e36; border-radius: 6px; padding: 3px 8px; white-space: nowrap;
+}
+
+.crm-lead-card__actions {
+  padding: 16px 20px; display: flex; flex-direction: column;
+  gap: 8px; align-items: flex-end; justify-content: center; min-width: 160px;
+}
+.crm-status-select {
+  height: 34px; padding: 0 10px; background: #010308;
+  border: 1px solid #1a2b47; border-radius: 8px;
+  color: #fff; font: 400 .8rem var(--ff-sans, sans-serif); cursor: pointer; width: 100%;
+}
+.crm-delete-btn {
+  font: 400 .75rem var(--ff-sans, sans-serif); color: #e69090;
+  background: transparent; border: 1px solid #3a1414;
+  border-radius: 6px; padding: 5px 12px; cursor: pointer;
+  transition: all .18s; width: 100%;
+}
+.crm-delete-btn:hover { background: #1c0808; }
+
+/* ---- Expandable message ---- */
+.crm-lead-card__message {
+  padding: 12px 20px 14px 23px; border-top: 1px solid #0a1524;
+  font-size: .83rem; color: #7f8ba0; font-style: italic; display: none;
+}
+.crm-lead-card.expanded .crm-lead-card__message { display: block; }
+.crm-expand-btn {
+  font-size: .7rem; color: #4a6280; background: transparent; border: 0;
+  cursor: pointer; padding: 0; text-decoration: underline; margin-top: 4px; display: inline-block;
+}
+
+/* ---- Empty state ---- */
+.crm-empty {
+  padding: 60px 24px; text-align: center; border: 1px dashed #0f1e36;
+  border-radius: 12px; color: #4a6280;
+}
+.crm-empty svg { width: 48px; height: 48px; color: #1a2b47; margin-bottom: 16px; }
+.crm-empty h3 { color: #7f8ba0; font-size: 1rem; margin-bottom: 6px; }
+
+/* ---- Admin settings panel ---- */
+.crm-admin-section {
+  background: #02050d; border: 1px solid #1a2b47;
+  border-radius: 14px; padding: 28px; margin-bottom: 24px;
+}
+.crm-admin-section h3 {
+  font-family: var(--ff-serif, 'Josefin Sans', sans-serif);
+  font-size: 1.1rem; color: #fff; margin-bottom: 18px;
+}
+.crm-pw-form {
+  display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 12px; align-items: end;
+}
+.crm-pw-form label {
+  display: block; color: #7f8ba0; font-size: .68rem; font-weight: 700;
+  letter-spacing: .08em; text-transform: uppercase; margin-bottom: 5px;
+}
+.crm-pw-form input, .crm-pw-form select {
+  width: 100%; height: 40px; background: #010308;
+  border: 1px solid #1a2b47; border-radius: 8px;
+  color: #fff; padding: 0 12px; font: 400 .85rem var(--ff-sans, sans-serif);
+}
+.crm-pw-form input:focus, .crm-pw-form select:focus { outline: none; border-color: #2f7df6; }
+.crm-pw-msg { font-size: .82rem; margin-top: 10px; }
+.crm-pw-msg.ok  { color: #7ed67e; }
+.crm-pw-msg.err { color: #ffb3bf; }
+
+/* ---- Buttons ---- */
+.btn-crm {
+  height: 40px; padding: 0 18px; border-radius: 8px; border: 1px solid #1a2b47;
+  background: #02050d; color: #abc4e7; font: 500 .8rem var(--ff-sans, sans-serif);
+  cursor: pointer; transition: all .18s; white-space: nowrap;
+}
+.btn-crm:hover { border-color: #2f7df6; color: #fff; }
+.btn-crm--primary { background: #2c4fc4; border-color: #2c4fc4; color: #fff; }
+.btn-crm--primary:hover { opacity: .85; }
+.btn-crm--danger  { border-color: #6e2a2a; color: #e69090; }
+.btn-crm--danger:hover  { background: #1c0808; }
+
+/* ---- Connection test result ---- */
+#crm-conn-result {
+  margin-bottom: 16px; padding: 14px 18px; border-radius: 10px;
+  border: 1px solid #1a2b47; background: #02050d;
+  font-size: .82rem; color: #7f8ba0; white-space: pre-wrap;
+  word-break: break-all; font-family: monospace;
+}
+
+/* ---- Responsive ---- */
+@media (max-width:1100px) { .crm-stats { grid-template-columns: repeat(3,1fr); } }
+@media (max-width:900px)  {
+  .crm-add-form { grid-template-columns: 1fr 1fr; }
+  .crm-pw-form  { grid-template-columns: 1fr 1fr; }
+  .crm-lead-card__main { flex-direction: column; gap: 12px; }
+  .crm-lead-card__actions { flex-direction: row; flex-wrap: wrap; min-width: auto; align-items: center; }
+}
+@media (max-width:640px)  {
+  .crm-stats { grid-template-columns: repeat(2,1fr); }
+  .crm-add-form { grid-template-columns: 1fr; }
+  .crm-pw-form  { grid-template-columns: 1fr; }
+  .crm-wrap { padding: 16px 14px 60px; }
+}
+  </style>
+</head>
+<body>
+  <div id="admin-root">
+    <!-- CRM content — injected into admin shell by admin-layout.js -->
+    <div class="crm-wrap">
+
+      <!-- PAGE HEADER -->
+      <div class="crm-page-header">
+        <div>
+          <h1>Lead Management</h1>
+          <p id="crm-page-desc">Enquiries from all booking and contact forms · synced from Google Sheets</p>
+        </div>
+        <div class="crm-page-header__actions">
+          <span id="crm-sync-indicator" style="display:none;font-size:.78rem;color:#7aaef5;padding:0 8px">⟳ Syncing…</span>
+          <button class="btn-crm" id="crm-refresh">⟳ Refresh</button>
+          <button class="btn-crm" id="crm-test-conn" title="Test connection to Google Sheets">🔗 Test Connection</button>
+          <button class="btn-crm" id="crm-export">⬇ Export JSON</button>
+          <button class="btn-crm btn-crm--danger admin-only" id="crm-clear" style="display:none">🗑 Clear All</button>
+        </div>
+      </div>
+
+      <!-- CONNECTION TEST RESULT -->
+      <div id="crm-conn-result" style="display:none"></div>
+
+      <!-- STAT CARDS -->
+      <div class="crm-stats">
+        <div class="crm-stat" style="--stat-color:#2c4fc4">
+          <div class="crm-stat__label">Total Leads</div>
+          <div class="crm-stat__value" id="crm-total">0</div>
+          <div class="crm-stat__sub">all time</div>
+        </div>
+        <div class="crm-stat" style="--stat-color:#e6b800">
+          <div class="crm-stat__label">New</div>
+          <div class="crm-stat__value" id="crm-new">0</div>
+          <div class="crm-stat__sub">awaiting action</div>
+        </div>
+        <div class="crm-stat" style="--stat-color:#7aaef5">
+          <div class="crm-stat__label">Contacted</div>
+          <div class="crm-stat__value" id="crm-contacted">0</div>
+          <div class="crm-stat__sub">in progress</div>
+        </div>
+        <div class="crm-stat" style="--stat-color:#2e7d32">
+          <div class="crm-stat__label">Confirmed</div>
+          <div class="crm-stat__value" id="crm-confirmed">0</div>
+          <div class="crm-stat__sub">booked</div>
+        </div>
+        <div class="crm-stat" style="--stat-color:#9b59b6">
+          <div class="crm-stat__label">Conversion</div>
+          <div class="crm-stat__value" id="crm-rate">0%</div>
+          <div class="crm-stat__sub">confirm rate</div>
+        </div>
+      </div>
+
+      <!-- ADD LEAD PANEL -->
+      <section class="crm-add-panel">
+        <div class="crm-add-panel__header">
+          <h3>➕ Add Lead Manually</h3>
+          <div class="crm-add-panel__links">
+            <a class="btn-crm" href="https://wa.me/918580475396" target="_blank" rel="noopener">📲 WhatsApp</a>
+            <a class="btn-crm" href="https://instagram.com/" target="_blank" rel="noopener">📷 Instagram</a>
+          </div>
+        </div>
+        <form id="crm-manual-form">
+          <div class="crm-add-form">
+            <div>
+              <label>Source</label>
+              <select id="crm-manual-source">
+                <option value="WhatsApp">WhatsApp</option>
+                <option value="Instagram">Instagram</option>
+                <option value="Phone call">Phone call</option>
+                <option value="Manual">Manual</option>
+                <option value="Referral">Referral</option>
+              </select>
+            </div>
+            <div>
+              <label>Name *</label>
+              <input id="crm-manual-name" placeholder="Client name" required />
+            </div>
+            <div>
+              <label>Phone</label>
+              <input id="crm-manual-phone" placeholder="+91-XXXXXXXXXX" />
+            </div>
+            <div>
+              <label>Location</label>
+              <input id="crm-manual-location" placeholder="City, Country" />
+            </div>
+            <div>
+              <label>Trip of Interest</label>
+              <input id="crm-manual-trip" placeholder="e.g. Miyar Valley Trek" />
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button type="submit" class="btn-crm btn-crm--primary">Add Lead</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- TOOLBAR -->
+      <div class="crm-toolbar">
+        <input type="search" class="crm-toolbar__search" id="crm-search"
+               placeholder="🔍  Search name, trip, phone, location…" />
+        <select class="crm-toolbar__select" id="crm-filter">
+          <option value="all">All Statuses</option>
+          <option value="New">New</option>
+          <option value="Contacted">Contacted</option>
+          <option value="Qualified">Qualified</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Closed">Closed</option>
+        </select>
+        <select class="crm-toolbar__select" id="crm-source-filter">
+          <option value="all">All Sources</option>
+          <option value="Booking page">Booking Page</option>
+          <option value="Contact form">Contact Form</option>
+          <option value="Booking modal">Booking Modal</option>
+          <option value="WhatsApp">WhatsApp</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Phone call">Phone Call</option>
+          <option value="Referral">Referral</option>
+        </select>
+        <button class="crm-sort-btn active" id="sort-newest">Newest ↓</button>
+        <button class="crm-sort-btn" id="sort-oldest">Oldest ↑</button>
+      </div>
+
+      <!-- LEAD LIST -->
+      <div class="crm-list" id="crm-list"></div>
+
+      <!-- ADMIN SETTINGS (admin only) -->
+      <section class="crm-admin-section admin-only" id="admin-settings" style="display:none;margin-top:40px">
+        <h3>🔐 Password Management</h3>
+        <form id="crm-pw-form">
+          <div class="crm-pw-form">
+            <div>
+              <label>Change password for</label>
+              <select id="pw-role">
+                <option value="admin">Admin</option>
+                <option value="manager">Manager</option>
+              </select>
+            </div>
+            <div>
+              <label>Current Admin Password</label>
+              <input type="password" id="pw-current" placeholder="Current Admin password" autocomplete="current-password" />
+            </div>
+            <div>
+              <label>New Password (8+ chars)</label>
+              <input type="password" id="pw-new" placeholder="New password" autocomplete="new-password" />
+            </div>
+            <div>
+              <label>Confirm Password</label>
+              <input type="password" id="pw-confirm" placeholder="Confirm new password" autocomplete="new-password" />
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button type="submit" class="btn-crm btn-crm--primary">Update Password</button>
+            </div>
+          </div>
+          <div class="crm-pw-msg" id="pw-msg"></div>
+        </form>
+
+        <h3 style="margin-top:28px">🔑 Google Sheets API Key</h3>
+        <form id="crm-apikey-form">
+          <div class="crm-pw-form">
+            <div>
+              <label>Apps Script CRM_API_KEY</label>
+              <input type="password" id="crm-apikey-input" placeholder="Enter secret matching Script Properties" autocomplete="off" />
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button type="submit" class="btn-crm btn-crm--primary">Save API Key</button>
+            </div>
+          </div>
+          <div class="crm-pw-msg" id="apikey-msg"></div>
+        </form>
+      </section>
+
+    </div><!-- /.crm-wrap -->
+  </div><!-- /#admin-root -->
+
+  <script src="admin-shared.js"></script>
+  <script src="admin-layout.js"></script>
+  <script>
+    /* ---- Render immediately, auth in parallel ---- */
+    (function () {
+      /* 1. Set up shim synchronously (data comes from localStorage — no auth needed) */
+      window.CRM_AUTH = {
+        getRole:   function () { return 'admin'; },
+        getApiKey: function () { try { return localStorage.getItem('fradpaix-crm-api-key') || ''; } catch (e) { return ''; } },
+        setApiKey: function (k) {
+          try {
+            var c = String(k || '').trim();
+            if (c) localStorage.setItem('fradpaix-crm-api-key', c);
+            else   localStorage.removeItem('fradpaix-crm-api-key');
+            return true;
+          } catch (e) { return false; }
+        }
+      };
+      window._FRADPAIX_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbyHNppw-9Fc5ZJlM4P7rXffAvPkxSh7ST-jtR7c0WFzJfGC-jxPI2hdd7iM2z4kNMbh/exec';
+
+      /* 2. Build the admin shell immediately at DOM ready */
+      function buildShell() {
+        AdminLayout.init('crm');
+
+        /* Expose admin-only elements */
+        var clearBtn   = document.getElementById('crm-clear');
+        var settingsEl = document.getElementById('admin-settings');
+        var apiInput   = document.getElementById('crm-apikey-input');
+        if (clearBtn)   clearBtn.style.display = '';
+        if (settingsEl) settingsEl.style.display = '';
+        if (apiInput && CRM_AUTH.getApiKey()) apiInput.value = CRM_AUTH.getApiKey();
+
+        /* Test connection button */
+        document.getElementById('crm-test-conn')?.addEventListener('click', function () {
+          var url = window._FRADPAIX_SHEETS_URL, apiKey = CRM_AUTH.getApiKey();
+          var result = document.getElementById('crm-conn-result');
+          result.style.display = 'block'; result.style.borderColor = '#1a2b47';
+          result.textContent = '⟳ Testing connection…';
+          var cbName = '_fradpaixTest_' + Date.now(), script = document.createElement('script');
+          var timer = setTimeout(function () { script.remove(); delete window[cbName]; result.style.borderColor = '#6e2a2a'; result.textContent = '✗ TIMEOUT'; }, 10000);
+          window[cbName] = function (data) {
+            clearTimeout(timer); script.remove(); delete window[cbName];
+            result.style.borderColor = data && data.ok ? '#2e7d32' : '#b88a00';
+            result.textContent = data && data.ok ? '✓ OK — Leads: ' + data.leads.length : '⚠ ' + (data && data.error || 'Check API key');
+          };
+          script.onerror = function () { clearTimeout(timer); delete window[cbName]; result.style.borderColor = '#6e2a2a'; result.textContent = '✗ Load failed'; };
+          script.src = url + '?type=leads' + (apiKey ? '&key=' + encodeURIComponent(apiKey) : '') + '&callback=' + cbName;
+          document.head.appendChild(script);
+        });
+        document.getElementById('crm-pw-form')?.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var msg = document.getElementById('pw-msg');
+          msg.className = 'crm-pw-msg err'; msg.textContent = 'Use /crm.html → Admin Settings for password management.';
+          setTimeout(function () { msg.textContent = ''; }, 5000);
+        });
+        document.getElementById('crm-apikey-form')?.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var val = document.getElementById('crm-apikey-input').value, msg = document.getElementById('apikey-msg');
+          msg.className = CRM_AUTH.setApiKey(val) ? 'crm-pw-msg ok' : 'crm-pw-msg err';
+          msg.textContent = CRM_AUTH.setApiKey(val) ? '✓ Saved.' : 'Failed.';
+          setTimeout(function () { msg.textContent = ''; }, 4000);
+        });
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', buildShell);
+      else buildShell();
+
+      /* 3. Auth in background — only needed to set user display name */
+      AdminGuard.requireAdmin().then(function (ctx) { if (ctx) AdminLayout.setUser(ctx); });
+
+      /* 4. Inject crm.js immediately */
+      var s = document.createElement('script'); s.src = '../crm.js'; document.body.appendChild(s);
+    })();
+  </script>
+</body>
+</html>
