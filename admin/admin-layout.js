@@ -6,26 +6,35 @@
 
 var AdminLayout = (function () {
   var NAV = [
-    { id: 'dashboard',    label: 'Dashboard',       ico: '▤', href: 'dashboard.html' },
-    { id: 'treks',        label: 'Treks',            ico: '⛰', href: 'treks.html' },
-    { id: 'expeditions',  label: 'Expeditions',     ico: '▲', href: 'expeditions.html' },
-    { id: 'courses',      label: 'Courses',         ico: '❄', href: 'courses.html' },
-    { id: 'gallery',      label: 'Gallery',         ico: '▣', href: 'gallery.html' },
-    { id: 'blogs',        label: 'Blogs',            ico: '✎', href: 'blogs.html' },
-    { id: 'testimonials', label: 'Testimonials',    ico: '★', href: 'testimonials.html' },
-    { id: 'crm',          label: 'CRM / Leads',     ico: '👥', href: 'crm.html' },
-    { id: 'enquiries',    label: 'Enquiries',       ico: '✉', href: 'enquiries.html' },
-    { id: 'inventory',    label: 'Gear Inventory',  ico: '🎒', href: 'inventory.html' },
-    { id: 'analytics',    label: 'Analytics',       ico: '📊', href: 'analytics.html' },
-    { id: 'settings',     label: 'Settings',        ico: '⚙', href: 'settings.html' }
+    { id: 'dashboard',       label: 'Dashboard',         ico: '▤', href: 'dashboard.html' },
+    { id: 'treks',           label: 'Treks',              ico: '⛰', href: 'treks.html' },
+    { id: 'expeditions',     label: 'Expeditions',       ico: '▲', href: 'expeditions.html' },
+    { id: 'courses',         label: 'Courses',           ico: '❄', href: 'courses.html' },
+    { id: 'gallery',         label: 'Gallery',           ico: '▣', href: 'gallery.html' },
+    { id: 'blogs',           label: 'Blogs',              ico: '✎', href: 'blogs.html' },
+    { id: 'testimonials',    label: 'Testimonials',      ico: '★', href: 'testimonials.html' },
+    { id: 'scrolling-strip', label: 'Scrolling Strip',   ico: '📢', href: 'scrolling-strip.html' },
+    { id: 'crm',             label: 'CRM / Leads',       ico: '👥', href: 'crm.html' },
+    { id: 'enquiries',       label: 'Enquiries',         ico: '✉', href: 'enquiries.html' },
+    { id: 'inventory',       label: 'Gear Inventory',    ico: '🎒', href: 'inventory.html' },
+    { id: 'analytics',       label: 'Analytics',         ico: '📊', href: 'analytics.html' },
+    { id: 'settings',        label: 'Settings',          ico: '⚙', href: 'settings.html' }
   ];
 
   var TITLES = {
-    dashboard: 'Dashboard', treks: 'Treks', expeditions: 'Expeditions',
-    courses: 'Courses', gallery: 'Gallery', blogs: 'Blog Posts',
-    testimonials: 'Testimonials', crm: 'CRM — Lead Management',
-    enquiries: 'Customer Enquiries',
-    inventory: 'Gear Inventory', analytics: 'Analytics', settings: 'Website Settings'
+    dashboard:        'Dashboard',
+    treks:            'Treks',
+    expeditions:      'Expeditions',
+    courses:          'Courses',
+    gallery:          'Gallery',
+    blogs:            'Blog Posts',
+    testimonials:     'Testimonials',
+    'scrolling-strip':'Scrolling Strip',
+    crm:              'CRM — Lead Management',
+    enquiries:        'Customer Enquiries',
+    inventory:        'Gear Inventory',
+    analytics:        'Analytics',
+    settings:         'Website Settings'
   };
 
   /* init() can be called before auth resolves to build the shell immediately.

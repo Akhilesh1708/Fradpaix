@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Scrolling Strip — Fradpaix Admin</title>
+  <link rel="stylesheet" href="admin.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ---- Strip-specific styles ---- */
+    .strip-preview-wrap {
+      overflow: hidden;
+      border-radius: 6px;
+      border: 1px solid var(--a-border);
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .strip-preview-inner {
+      overflow: hidden;
+      padding: 14px 0;
+    }
+    .strip-preview-track {
+      display: flex;
+      gap: 24px;
+      width: max-content;
+      white-space: nowrap;
+      animation: marquee-preview 20s linear infinite;
+    }
+    .strip-preview-track.paused { animation-play-state: paused; }
+    .strip-preview-track.direction-right {
+      animation-name: marquee-preview-right;
+    }
+    .strip-preview-track span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    @keyframes marquee-preview {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    @keyframes marquee-preview-right {
+      from { transform: translateX(-50%); }
+      to   { transform: translateX(0); }
+    }
+    .strip-preview-label {
+      position: absolute;
+      top: 4px; right: 8px;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      pointer-events: none;
+    }
+
+    /* ---- Message list ---- */
+    .msg-list { list-style: none; padding: 0; margin: 0; }
+    .msg-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--a-bg);
+      border: 1px solid var(--a-border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      transition: border-color 0.15s;
+    }
+    .msg-item:hover { border-color: var(--a-border-2); }
+    .msg-item.inactive { opacity: 0.45; }
+    .msg-drag-handle {
+      cursor: grab;
+      color: var(--a-muted);
+      font-size: 1.1rem;
+      padding: 0 2px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .msg-drag-handle:active { cursor: grabbing; }
+    .msg-text {
+      flex: 1;
+      font-size: 0.88rem;
+      color: #fff;
+      word-break: break-word;
+    }
+    .msg-status-pill {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 100px;
+      border: 1px solid;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .msg-status-pill.active   { background: rgba(0,191,191,0.12); color: #00bfbf; border-color: rgba(0,191,191,0.35); }
+    .msg-status-pill.inactive { background: rgba(120,120,120,0.1); color: var(--a-muted); border-color: rgba(120,120,120,0.25); }
+    .msg-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .msg-actions button {
+      background: transparent;
+      border: 1px solid var(--a-border-2);
+      color: var(--a-muted);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .msg-actions button:hover { color: #fff; border-color: var(--a-accent-2); }
+    .msg-actions button.del:hover { color: #ffb3bf; border-color: #6e2a2a; }
+
+    /* ---- Drag-over highlight ---- */
+    .msg-item.drag-over { border-color: var(--a-accent); background: rgba(0,191,191,0.07); }
+
+    /* ---- Color swatch ---- */
+    .color-row { display: flex; align-items: center; gap: 10px; }
+    .color-row input[type=color] { width: 42px; height: 36px; border: 1px solid var(--a-border-2); border-radius: 6px; padding: 2px 2px; cursor: pointer; background: none; }
+    .color-row input[type=text] { flex: 1; }
+
+    /* ---- Add-message row ---- */
+    .add-msg-row { display: flex; gap: 8px; margin-top: 12px; }
+    .add-msg-row input { flex: 1; }
+
+    /* ---- Config grid ---- */
+    .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+    .cfg-grid .full { grid-column: 1 / -1; }
+    @media (max-width: 640px) { .cfg-grid { grid-template-columns: 1fr; } }
+
+    /* ---- Section separator ---- */
+    .section-sep { border: none; border-top: 1px solid var(--a-border); margin: 20px 0; }
+
+    /* ---- Publish bar ---- */
+    .publish-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+      padding: 14px 20px;
+      background: var(--a-surface);
+      border: 1px solid var(--a-border);
+      border-radius: var(--radius);
+      margin-bottom: 24px;
+    }
+    .publish-bar__label { font-size: 0.82rem; color: var(--a-muted); }
+    .publish-bar__label strong { color: #fff; }
+    .strip-toggle {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 0.82rem; color: var(--a-muted);
+    }
+    .toggle-switch {
+      position: relative;
+      width: 44px; height: 24px; flex-shrink: 0;
+    }
+    .toggle-switch input { opacity: 0; width: 0; height: 0; }
+    .toggle-track {
+      position: absolute; inset: 0;
+      background: var(--a-border-2); border-radius: 100px;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; top: 3px;
+      background: #fff; border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle-switch input:checked + .toggle-track { background: #00bfbf; }
+    .toggle-switch input:checked + .toggle-track::after { transform: translateX(20px); }
+  </style>
+</head>
+<body>
+  <div id="admin-root"></div>
+  <script src="admin-shared.js"></script>
+  <script src="admin-layout.js"></script>
+  <script src="scrolling-strip.js"></script>
+</body>
+</html>

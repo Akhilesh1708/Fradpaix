@@ -19,6 +19,9 @@
   var SETTINGS_CACHE_KEY = 'fradpaix-settings-v1';
   var SETTINGS_TTL = 10 * 60 * 1000;
 
+  var STRIP_CACHE_KEY = 'fradpaix-strip-v1';
+  var STRIP_TTL = 5 * 60 * 1000; // 5 minutes — strip changes should propagate quickly
+
   function run() {
     if (!window.FradpaixDB) return;
     dynamicGallery();
@@ -27,6 +30,7 @@
     dynamicCourses();
     dynamicTrekListing();
     dynamicExpeditionListing();
+    dynamicScrollingStrip();
   }
 
   // ---------- Trekking listing page (trekking.html) ----------
@@ -287,6 +291,114 @@
       try { localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify({ t: Date.now(), s: s })); } catch (e) {}
       if (applyNow) applySettings(s);
     });
+  }
+
+  // ---------- Scrolling Strip (marquee) ----------
+  function dynamicScrollingStrip() {
+    var strip = document.querySelector('.marquee-strip');
+    var track = document.querySelector('.marquee-track');
+    if (!strip || !track) return;
+
+    // Respect prefers-reduced-motion — do not animate
+    var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Speed map: label → animation duration (seconds)
+    var SPEED_DUR = { slow: 48, normal: 28, fast: 14 };
+
+    function applyStrip(data) {
+      var cfg  = data.config  || {};
+      var msgs = data.messages || [];
+
+      // If strip is disabled, hide it completely
+      if (cfg.enabled === false) {
+        strip.style.display = 'none';
+        return;
+      }
+      strip.style.display = '';
+
+      // Background color
+      if (cfg.bg_color) strip.style.background = cfg.bg_color;
+
+      // Filter to active messages only
+      var active = msgs.filter(function (m) { return m.active !== false; });
+      if (!active.length) {
+        // No active messages → keep existing static content, do nothing
+        return;
+      }
+
+      // Build dot-separated spans (doubled for seamless CSS loop)
+      var showDots = cfg.show_dots !== false;
+      var color    = cfg.text_color  || '#0d0d0d';
+      var fontSize = cfg.font_size   || '';
+      var spacing  = cfg.letter_spacing || '';
+
+      var spanStyle = [
+        color    ? 'color:' + color         : '',
+        fontSize ? 'font-size:' + fontSize   : '',
+        spacing  ? 'letter-spacing:' + spacing : ''
+      ].filter(Boolean).join(';');
+
+      var items = active.map(function (m) {
+        var txt = String(m.text).replace(/[&<>"']/g, function (ch) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+        var item = '<span' + (spanStyle ? ' style="' + spanStyle + '"' : '') + '>' + txt + '</span>';
+        if (showDots) {
+          item += '<span' + (spanStyle ? ' style="' + spanStyle + '"' : '') + '>·</span>';
+        }
+        return item;
+      }).join('');
+
+      // Doubled for seamless loop
+      track.innerHTML = items + items;
+
+      // Direction: right = reverse the animation keyframe
+      if (!reduceMotion) {
+        if (cfg.direction === 'right') {
+          track.style.animationDirection = 'reverse';
+        } else {
+          track.style.animationDirection = 'normal';
+        }
+
+        // Speed
+        var dur = SPEED_DUR[cfg.speed] || 28;
+        // Scale duration by number of items so very long lists don't feel too fast
+        var scale = Math.max(1, active.length / 8);
+        track.style.animationDuration = (dur * scale) + 's';
+      } else {
+        // Reduced motion: pause animation
+        track.style.animationPlayState = 'paused';
+      }
+    }
+
+    // Try cache first (instant render)
+    var cached = null;
+    try {
+      var raw = localStorage.getItem(STRIP_CACHE_KEY);
+      if (raw) {
+        var obj = JSON.parse(raw);
+        if (Date.now() - obj.t < STRIP_TTL) cached = obj.d;
+      }
+    } catch (e) { /* ignore */ }
+
+    if (cached) applyStrip(cached);
+
+    // Always fetch fresh from Supabase in background
+    window.FradpaixDB.getClient().then(function (client) {
+      if (!client) return;
+      return Promise.all([
+        client.from('scrolling_strip_config').select('*').limit(1),
+        client.from('scrolling_strip_messages').select('*').eq('active', true).order('sort_order').order('id')
+      ]).then(function (results) {
+        var cfgRow  = results[0].data && results[0].data[0] ? results[0].data[0] : {};
+        var msgRows = results[1].data || [];
+        var data = { config: cfgRow, messages: msgRows };
+        // Cache for next visit
+        try { localStorage.setItem(STRIP_CACHE_KEY, JSON.stringify({ t: Date.now(), d: data })); } catch (e) {}
+        // Apply (overrides cache render or static HTML)
+        applyStrip(data);
+      });
+    }).catch(function () { /* Supabase unavailable — static HTML stays */ });
   }
 
   if (document.readyState === 'loading') {

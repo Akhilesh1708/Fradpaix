@@ -973,3 +973,174 @@
 @media (max-width: 480px) {
   .wa-float { bottom: 16px; right: 14px; }
 }
+
+
+/* ==========================================================
+   MOBILE OPTIMISATION v2 — pages.css
+   ========================================================== */
+
+/* ---- Page hero: safe top padding for notched phones ---- */
+@media (max-width: 768px) {
+  .page-hero { height: 360px; }
+  .page-hero__content { padding-bottom: 36px; padding-top: calc(var(--nav-h) + 8px); }
+  .page-hero__title { font-size: clamp(1.7rem, 7.5vw, 2.6rem); line-height: 1.1; }
+  .page-hero__sub { font-size: 0.85rem; line-height: 1.75; max-width: 100%; }
+}
+@media (max-width: 480px) {
+  .page-hero { height: 320px; }
+  .page-hero__title { font-size: clamp(1.5rem, 8.5vw, 2rem); }
+  .page-hero__eyebrow { font-size: 0.65rem; letter-spacing: 0.16em; }
+}
+
+/* ---- Trip detail card: full-width on phones ---- */
+@media (max-width: 480px) {
+  .trip-detail-card__img { height: 185px; }
+  .trip-detail-card__body { padding: 16px; gap: 8px; }
+  .trip-detail-card__title { font-size: 1rem; }
+  .trip-detail-card__price-val { font-size: 1.2rem; }
+  .trip-detail-card__footer { flex-direction: column; gap: 10px; align-items: flex-start; }
+  .trip-detail-card__footer .btn { width: 100%; justify-content: center; min-height: 44px; }
+}
+
+/* ---- Trips listing grid ---- */
+@media (max-width: 540px) {
+  .trips-full-grid { grid-template-columns: 1fr; gap: 14px; }
+}
+
+/* ---- Info panels ---- */
+@media (max-width: 640px) {
+  .info-panels { grid-template-columns: 1fr; gap: 14px; }
+  .info-panel { padding: 24px 20px; }
+}
+
+/* ---- Season grid ---- */
+@media (max-width: 480px) {
+  .season-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .season-card { padding: 18px 14px; }
+  .season-card__icon { font-size: 1.8rem; margin-bottom: 8px; }
+}
+@media (max-width: 360px) {
+  .season-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- Gallery full page ---- */
+@media (max-width: 640px) {
+  .gallery-full__grid { grid-template-columns: 1fr 1fr; gap: 5px; }
+  .gallery-full__item--wide,
+  .gallery-full__item--tall { grid-column: 1; grid-row: auto; }
+  .gallery-full__img { height: 180px; }
+  .gallery-full__item--tall .gallery-full__img { min-height: 180px; }
+}
+@media (max-width: 400px) {
+  .gallery-full__grid { grid-template-columns: 1fr; }
+  .gallery-full__img { height: 220px; }
+}
+
+/* ---- Highlight strip ---- */
+@media (max-width: 540px) {
+  .highlight-strip { padding: 32px 0; }
+  .highlight-strip__inner { flex-direction: column; gap: 18px; align-items: flex-start; }
+  .highlight-strip__text h2 { font-size: 1.4rem; }
+  .btn--dark { width: 100%; text-align: center; display: flex; justify-content: center; min-height: 46px; }
+}
+
+/* ---- Contact page ---- */
+@media (max-width: 640px) {
+  .contact-page__grid { grid-template-columns: 1fr; gap: 32px; }
+  .contact-form-box { padding: 22px 16px; }
+  .contact-title { font-size: clamp(1.6rem, 7vw, 2.6rem); }
+  .contact-form-box--simple .form-row { grid-template-columns: 1fr; gap: 12px; }
+  .contact-form-box--simple input,
+  .contact-form-box--simple textarea { min-height: 48px; padding: 12px 14px; font-size: 0.9rem; }
+  .contact-form-box--simple textarea { min-height: 120px; }
+  .contact-form-box--simple .btn { min-height: 50px; font-size: 0.9rem; }
+}
+@media (max-width: 480px) {
+  .contact-page__grid--simple { gap: 36px; }
+  .contact-page__grid--simple .contact-info-item__icon { width: 48px; height: 48px; }
+  .contact-page__grid--simple .contact-info-item p { font-size: 0.95rem; }
+}
+
+/* ---- Enquiry strip ---- */
+@media (max-width: 860px) {
+  .enquiry-strip__inner { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 540px) {
+  .enquiry-strip { padding: 40px 0 48px; }
+  .enquiry-strip__heading { font-size: 1.35rem; line-height: 1.3; }
+  .enq-form { padding: 18px 14px; }
+  .enq-form__grid { grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
+  .enq-form__group input,
+  .enq-form__group select,
+  .enq-form__group textarea { font-size: 0.9rem; min-height: 44px; padding: 10px 12px; }
+  .enq-form__group textarea { min-height: 80px; }
+  .enq-form__submit { min-height: 46px; font-size: 0.85rem; }
+}
+@media (max-width: 360px) {
+  .enq-form { padding: 14px 10px; }
+  .enquiry-strip__heading { font-size: 1.2rem; }
+}
+
+/* ---- Values grid (about page) ---- */
+@media (max-width: 640px) {
+  .values-grid { grid-template-columns: 1fr; gap: 14px; }
+  .value-card { padding: 22px 18px; }
+  .value-card__num { font-size: 2.4rem; }
+}
+
+/* ---- Team grid ---- */
+@media (max-width: 540px) {
+  .team-grid { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .team-card__img { height: 200px; }
+}
+@media (max-width: 380px) {
+  .team-grid { grid-template-columns: 1fr; }
+  .team-card__img { height: 220px; }
+}
+
+/* ---- Map placeholder ---- */
+@media (max-width: 480px) {
+  .map-placeholder { height: 280px; margin-top: 40px; border-radius: 8px; }
+  .map-placeholder p { font-size: 0.95rem; }
+}
+
+/* ---- FAQ ---- */
+@media (max-width: 480px) {
+  .faq-btn { font-size: 0.85rem; padding: 15px 0; gap: 10px; }
+  .faq-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .faq-answer p { font-size: 0.84rem; }
+}
+
+/* ---- Breadcrumb ---- */
+@media (max-width: 480px) {
+  .breadcrumb { font-size: 0.7rem; gap: 5px; flex-wrap: wrap; line-height: 1.6; }
+}
+
+/* ---- Filter tabs ---- */
+@media (max-width: 540px) {
+  .filter-tabs { gap: 6px; margin-bottom: 28px; }
+  .filter-tab { padding: 7px 14px; font-size: 0.75rem; }
+}
+
+/* ---- Section header on listing pages ---- */
+@media (max-width: 480px) {
+  .section-header { margin-bottom: 28px; }
+}
+
+/* ---- Enquiry strip contacts: stack on small phones ---- */
+@media (max-width: 400px) {
+  .enquiry-strip__contacts { gap: 7px; }
+  .enquiry-strip__contact { font-size: 0.8rem; }
+}
+
+/* ---- Trip detail card: stats grid 2-col on smallest ---- */
+@media (max-width: 480px) {
+  .trip-detail-card__stats { flex-wrap: wrap; gap: 10px; }
+  .trip-stat { flex: 1 1 calc(50% - 6px); min-width: 0; }
+}
+
+/* ---- Courses / ski pages: highlights grid ---- */
+@media (max-width: 540px) {
+  .ski-highlights { display: flex; flex-direction: column; gap: 14px; }
+  .ski-info-box { padding: 18px 14px; }
+}

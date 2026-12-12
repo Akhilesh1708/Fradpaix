@@ -1414,3 +1414,229 @@
   .trek-book-btn, .trek-enquire-btn { min-height: 48px; }
   .trek-tab { min-height: 44px; display: flex; align-items: center; }
 }
+
+
+/* ==========================================================
+   MOBILE OPTIMISATION v2 — trek.css
+   ========================================================== */
+
+/* ---- Page hero (tall) ---- */
+@media (max-width: 768px) {
+  .page-hero--tall { height: 420px; }
+}
+@media (max-width: 480px) {
+  .page-hero--tall { height: 360px; }
+  .trek-hero-badges { gap: 6px; margin-top: 14px; flex-wrap: wrap; }
+  .trek-badge { font-size: 0.72rem; padding: 5px 12px; }
+}
+
+/* ---- Quick stats bar: 2-up grid on phones ---- */
+@media (max-width: 540px) {
+  .trek-stats-bar__inner { flex-wrap: wrap; }
+  .trek-qstat {
+    flex: 1 1 calc(50% - 1px);
+    min-width: 0;
+    border-right: 1px solid var(--clr-border);
+    border-bottom: 1px solid var(--clr-border);
+    padding: 13px 10px;
+  }
+  .trek-qstat:nth-child(2n) { border-right: none; }
+  .trek-qstat:nth-last-child(-n+2) { border-bottom: none; }
+  .trek-qstat__label { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .trek-qstat__val   { font-size: 0.82rem; }
+  .trek-qstat__icon  { font-size: 1rem; }
+}
+@media (max-width: 360px) {
+  .trek-qstat__icon { display: none; }
+  .trek-qstat { padding: 10px 8px; }
+}
+
+/* ---- Tab bar: horizontal scroll, no wrap ---- */
+@media (max-width: 640px) {
+  .trek-tabs { top: var(--nav-h); }
+  .trek-tabs__inner { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .trek-tabs__inner::-webkit-scrollbar { display: none; }
+  .trek-tab { padding: 13px 13px; font-size: 0.68rem; letter-spacing: 0.07em; white-space: nowrap; flex-shrink: 0; min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 400px) {
+  .trek-tab { padding: 11px 10px; font-size: 0.63rem; }
+}
+
+/* ---- Trek body: single column, flush padding on phones ---- */
+@media (max-width: 1024px) {
+  .trek-body { grid-template-columns: 1fr; padding: 0 20px 64px; gap: 0; }
+  .trek-sticky-sidebar { position: static; margin-top: 48px; }
+}
+@media (max-width: 768px) {
+  .trek-body { display: block; padding: 0 16px 52px; }
+  .trek-panel { padding-top: 28px; }
+  .trek-sticky-sidebar { margin-top: 40px; }
+}
+@media (max-width: 480px) {
+  .trek-body { padding: 0 14px 44px; }
+  .trek-panel { padding-top: 24px; }
+}
+
+/* ---- Overview info grid: 2-col on phones ---- */
+@media (max-width: 640px) {
+  .trek-overview-grid { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+  .trek-info-card { padding: 12px 14px; }
+  .trek-info-card__value { font-size: 0.85rem; }
+}
+@media (max-width: 360px) {
+  .trek-overview-grid { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* ---- Accordion itinerary ---- */
+@media (max-width: 640px) {
+  .trek-acc-btn { padding: 15px 16px; gap: 10px; }
+  .trek-acc-day { font-size: 0.6rem; padding: 4px 9px; }
+  .trek-acc-title { font-size: 0.88rem; }
+  .trek-acc-meta { font-size: 0.7rem; gap: 8px; }
+  .trek-acc-chevron { width: 28px; height: 28px; flex-shrink: 0; }
+  .trek-acc-chevron svg { width: 14px; height: 14px; }
+  .trek-acc-content { padding: 0 16px 18px; padding-top: 16px; }
+  .trek-acc-content p { font-size: 0.85rem; line-height: 1.8; }
+  /* Allow taller accordions on mobile */
+  .trek-acc-item.open .trek-acc-body { max-height: 1200px; }
+}
+@media (max-width: 380px) {
+  .trek-acc-btn { padding: 13px 12px; }
+}
+
+/* ---- Gear grid ---- */
+@media (max-width: 640px) {
+  .trek-gear-grid { grid-template-columns: 1fr; gap: 12px; }
+  .trek-gear-box { padding: 18px; }
+  .trek-gear-box h4 { font-size: 0.75rem; margin-bottom: 12px; }
+}
+
+/* ---- Include/Exclude grid ---- */
+@media (max-width: 640px) {
+  .inc-exc-grid { grid-template-columns: 1fr; gap: 14px; }
+  .inc-box, .exc-box { padding: 22px 18px; }
+}
+
+/* ---- Cancellation table: stacked on phones ---- */
+@media (max-width: 480px) {
+  .cancel-row { grid-template-columns: 1fr; }
+  .cancel-row > span { border-right: none !important; border-bottom: 1px solid var(--clr-border); padding: 9px 12px; font-size: 0.8rem; }
+  .cancel-row > span:last-child { border-bottom: none; }
+  .cancel-row--header { display: none; }
+  .cancel-row:not(.cancel-row--header) > span:nth-child(2)::before {
+    content: 'Refund: ';
+    color: var(--clr-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .cancel-row:not(.cancel-row--header) > span:nth-child(3)::before {
+    content: 'Charge: ';
+    color: var(--clr-muted);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+}
+
+/* ---- Itinerary short grid ---- */
+@media (max-width: 640px) {
+  .short-itin { grid-template-columns: 1fr; }
+  .si-item { padding: 12px 14px; }
+  .si-route { font-size: 0.84rem; }
+}
+
+/* ---- Photo strip ---- */
+@media (max-width: 640px) {
+  .trek-photo-strip { grid-template-columns: 1fr 1fr; gap: 6px; margin: 24px 0 36px; }
+  .trek-photo { height: 150px; }
+}
+@media (max-width: 380px) {
+  .trek-photo-strip { grid-template-columns: 1fr; }
+  .trek-photo { height: 180px; }
+}
+
+/* ---- Booking / price card ---- */
+@media (max-width: 480px) {
+  .trek-book-card, .trek-price-card { padding: 20px 16px; }
+  .trek-book-card__price, .trek-price-card__amount { font-size: 1.75rem; }
+  .trek-book-card__badges { gap: 6px; margin-bottom: 14px; }
+  .trek-book-card__badges span { font-size: 0.68rem; }
+}
+
+/* ---- Section title in trek pages ---- */
+@media (max-width: 640px) {
+  .trek-section-title { font-size: 1.25rem; margin-bottom: 16px; }
+}
+@media (max-width: 480px) {
+  .trek-section-title { font-size: 1.1rem; }
+}
+
+/* ---- Highlight box ---- */
+@media (max-width: 480px) {
+  .trek-highlight-box { flex-direction: column; gap: 10px; padding: 16px 14px; }
+  .trek-highlight-box > span { font-size: 1.5rem; }
+  .trek-highlight-box p { font-size: 0.82rem; }
+}
+
+/* ---- Booking modal ---- */
+@media (max-width: 540px) {
+  .booking-modal { padding: 10px; align-items: flex-end; }
+  .booking-modal__content { border-radius: 16px 16px 0 0; max-height: 92vh; width: 100%; }
+  .booking-modal__header  { padding: 20px 18px 14px; }
+  .booking-modal__body    { padding: 16px 18px; }
+  .booking-modal__title   { font-size: 1.2rem; }
+}
+@media (max-width: 380px) {
+  .booking-modal__content { max-height: 96vh; }
+  .booking-modal__header  { padding: 16px 14px 12px; }
+  .booking-modal__body    { padding: 14px; }
+}
+
+/* ---- Floating book button ---- */
+@media (max-width: 480px) {
+  .book-float {
+    bottom: calc(env(safe-area-inset-bottom) + 76px);
+    right: 14px;
+    width: 52px;
+    height: 52px;
+  }
+  .book-float svg { width: 24px; height: 24px; }
+}
+
+/* ---- Trek list items: more readable on phones ---- */
+@media (max-width: 480px) {
+  .trek-list li { font-size: 0.84rem; gap: 8px; }
+}
+
+/* ---- Offload box ---- */
+@media (max-width: 480px) {
+  .offload-box { padding: 14px; }
+  .offload-box p { font-size: 0.78rem; }
+}
+
+/* ---- Section content spacing ---- */
+@media (max-width: 480px) {
+  .trek-content-section { padding-top: 36px; }
+  .trek-content-section + .trek-content-section { padding-top: 32px; margin-top: 32px; }
+}
+
+/* ---- Trek gallery tab ---- */
+@media (max-width: 640px) {
+  .trek-gallery-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .trek-gallery-img { height: 180px; }
+}
+@media (max-width: 400px) {
+  .trek-gallery-grid { grid-template-columns: 1fr; }
+  .trek-gallery-img { height: 200px; }
+}
+
+/* ---- Touch: bigger tap areas ---- */
+@media (hover: none) and (pointer: coarse) {
+  .trek-tab { min-height: 44px; display: inline-flex; align-items: center; }
+  .faq-btn  { min-height: 48px; }
+  .trek-acc-btn { min-height: 56px; }
+  .btn--wa-book, .btn--wa-enquire { min-height: 50px; }
+}

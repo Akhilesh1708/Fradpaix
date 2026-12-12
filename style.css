@@ -2024,3 +2024,315 @@ button { cursor: pointer; border: none; background: none; }
 
 /* ---- Prevent horizontal scroll ---- */
 html, body { overflow-x: hidden; max-width: 100vw; }
+
+
+/* ==========================================================
+   MOBILE OPTIMISATION v2 — style.css
+   Comprehensive fixes for phones (≤480px) and small tablets (≤768px)
+   All rules are additive — nothing above is overwritten.
+   ========================================================== */
+
+/* ---- 1. Base: safe-area insets for notched phones (iPhone, Android) ---- */
+body {
+  padding-left:  env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.container {
+  padding-left:  max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+/* ---- 2. Prevent double-tap zoom on buttons / links ---- */
+a, button, [role="button"] { touch-action: manipulation; }
+
+/* ---- 3. Font smoothing on mobile ---- */
+body { -webkit-font-smoothing: antialiased; }
+
+/* ---- 4. Nav improvements ---- */
+@media (max-width: 768px) {
+  /* Burger: bigger hit-area */
+  .nav__burger { padding: 10px 6px; margin-right: -6px; }
+
+  /* Slide-down mobile menu: smooth, full height */
+  .nav__links {
+    top: var(--nav-h);
+    left: 0; right: 0; bottom: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 20px calc(env(safe-area-inset-bottom) + 80px);
+    gap: 0;
+    background: rgba(10,10,12,0.98);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--clr-border);
+    /* Transition: fade + slide when .open is toggled */
+    transform: translateY(-10px);
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 99;
+  }
+  .nav__links.open {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Ensure CTA button always full-width on mobile nav */
+  .nav__links .nav__cta {
+    display: block;
+    width: 100%;
+    text-align: center;
+    margin-top: 20px;
+    padding: 14px;
+  }
+
+  /* Dropdown chevron rotation on mobile tap */
+  .nav__dropdown.mobile-open .nav__drop-toggle svg { transform: rotate(180deg); }
+
+  /* Submenu items: bigger tap areas */
+  .nav__submenu a { min-height: 44px !important; }
+}
+
+/* ---- 5. Hero slider ---- */
+@media (max-width: 768px) {
+  /* Use short viewport unit so the hero doesn't overflow past browser chrome */
+  .hero-slider { height: 100svh; min-height: 540px; }
+
+  /* Slide content: prevent text from going edge-to-edge */
+  .hs__content {
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: calc(var(--nav-h) + 20px);
+  }
+
+  /* Title: slightly smaller but still bold */
+  .hs__title {
+    font-size: clamp(1.9rem, 9.5vw, 3rem);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  /* Sub: smaller, still readable */
+  .hs__sub {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    margin-bottom: 20px;
+    max-width: 100%;
+  }
+
+  /* Actions: stack, full width, adequate tap target */
+  .hs__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .hs__actions .btn { width: 100%; justify-content: center; min-height: 48px; }
+
+  /* Stats bar: horizontal scroll if needed, centred */
+  .hs__stats-bar {
+    gap: 10px 20px;
+    padding: 0 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    bottom: 20px;
+    width: 100%;
+  }
+  .hs__stat-num   { font-size: 1.1rem; }
+  .hs__stat-label { font-size: 0.58rem; }
+
+  /* Dots: enough breathing room above stats */
+  .hs__dots { bottom: 68px; }
+
+  /* Progress bar: slightly thicker for visibility */
+  .hs__progress { height: 3px; }
+}
+
+@media (max-width: 380px) {
+  .hs__title { font-size: 1.75rem; }
+  .hs__stats-bar { gap: 8px 14px; }
+  .hs__stat { min-width: 56px; text-align: center; align-items: center; }
+}
+
+/* ---- 6. Card slider ---- */
+@media (max-width: 768px) {
+  /* Cards: 90 % of viewport width, one at a time, edge-to-edge feel */
+  .cs__track { gap: 14px; padding: 0 20px; }
+  .cs__card,
+  .cs__track .trip-detail-card { flex: 0 0 calc(100vw - 56px); min-width: 0; }
+
+  /* Image height: enough to show the photo */
+  .cs__img { height: 200px; }
+  .trip-detail-card__img { height: 200px; }
+
+  /* Body: slightly reduced padding */
+  .cs__body { padding: 18px; }
+  .trip-detail-card__body { padding: 18px; }
+
+  /* Footer: stack price + CTA vertically */
+  .trip-detail-card__footer {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .trip-detail-card__footer .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cs__card,
+  .cs__track .trip-detail-card { flex: 0 0 calc(100vw - 40px); }
+  .cs__track { padding: 0 14px; gap: 12px; }
+}
+
+/* ---- 7. Marquee strip ---- */
+@media (max-width: 480px) {
+  .marquee-strip { padding: 11px 0; }
+  .marquee-track span { font-size: 0.65rem; letter-spacing: 0.08em; }
+  .marquee-track { gap: 18px; }
+}
+
+/* ---- 8. Section headers ---- */
+@media (max-width: 480px) {
+  .section-title  { font-size: clamp(1.55rem, 7.5vw, 2.2rem); }
+  .section-desc   { font-size: 0.88rem; }
+  .section-header { margin-bottom: 32px; }
+  .section-eyebrow { font-size: 0.7rem; letter-spacing: 0.14em; }
+}
+
+/* ---- 9. About section ---- */
+@media (max-width: 768px) {
+  .about__inner   { gap: 36px; }
+  .about__content p { font-size: 0.9rem; }
+}
+@media (max-width: 480px) {
+  .about__badge { width: 80px; height: 80px; bottom: -16px; right: -8px; }
+  .about__badge-num  { font-size: 1.5rem; }
+  .about__badge-text { font-size: 0.55rem; }
+  .about__pillars { gap: 16px; margin: 24px 0 28px; }
+}
+
+/* ---- 10. Trip finder ---- */
+@media (max-width: 768px) {
+  .trip-finder { margin: -20px 12px 0; }
+  .trip-finder__inner {
+    padding: 22px 18px;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+  .trip-finder__form { grid-template-columns: 1fr; gap: 10px; }
+  .trip-finder__form .btn { width: 100%; justify-content: center; min-height: 46px; }
+}
+@media (max-width: 480px) {
+  .trip-finder { margin: -14px 8px 0; }
+  .trip-finder__inner { padding: 18px 14px; gap: 12px; }
+  .trip-finder__intro h2 { font-size: 1.3rem; }
+}
+
+/* ---- 11. Testimonials section ---- */
+@media (max-width: 768px) {
+  .testimonials__grid { grid-template-columns: 1fr; gap: 16px; }
+  .testi-card { padding: 24px; }
+  .testi-card--featured { transform: none; }
+}
+
+/* ---- 12. Gallery (homepage grid) ---- */
+@media (max-width: 640px) {
+  .gallery__grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: none;
+  }
+  .gallery__item--1,
+  .gallery__item--4 { grid-column: 1 / -1; }
+}
+@media (max-width: 400px) {
+  .gallery__grid { grid-template-columns: 1fr; }
+  .gallery__item--1,
+  .gallery__item--4 { grid-column: 1; }
+}
+
+/* ---- 13. Contact section (homepage) ---- */
+@media (max-width: 640px) {
+  .form-row { grid-template-columns: 1fr; gap: 14px; }
+}
+@media (max-width: 480px) {
+  .contact__inner { padding: 0 4px; }
+  .contact__form  { gap: 14px; }
+  .form-group input,
+  .form-group select,
+  .form-group textarea { font-size: 0.95rem; padding: 13px 14px; }
+  .form-group textarea { min-height: 100px; }
+}
+
+/* ---- 14. Footer ---- */
+@media (max-width: 768px) {
+  .footer__inner {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    padding: 56px 20px 36px;
+  }
+  .footer__brand { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .footer__inner { grid-template-columns: 1fr; gap: 24px; padding: 44px 16px 28px; }
+  .footer__col h4 { margin-bottom: 14px; }
+  .footer__col ul { gap: 8px; }
+  .footer__logo-img { height: 40px; }
+  .footer__bottom { padding: 16px; }
+  .footer__bottom .container { flex-direction: column; gap: 6px; text-align: center; padding: 0; }
+}
+
+/* ---- 15. Floating buttons: stacked, clear of bottom bar ---- */
+@media (max-width: 480px) {
+  .wa-float {
+    bottom: calc(env(safe-area-inset-bottom) + 16px);
+    right: 14px;
+    width: 50px; height: 50px;
+  }
+  .wa-float svg { width: 24px; height: 24px; }
+  .back-to-top {
+    bottom: calc(env(safe-area-inset-bottom) + 76px);
+    right: 14px;
+    width: 40px; height: 40px;
+  }
+  .book-float {
+    bottom: calc(env(safe-area-inset-bottom) + 76px);
+    right: 14px;
+    width: 50px; height: 50px;
+  }
+  .book-float svg { width: 24px; height: 24px; }
+}
+
+/* ---- 16. Cookie banner ---- */
+@media (max-width: 480px) {
+  .cookie-banner { left: 8px; right: 8px; bottom: calc(env(safe-area-inset-bottom) + 8px); padding: 18px 16px 14px; }
+  .cookie-banner__actions { flex-direction: column-reverse; gap: 8px; }
+  .cookie-banner__allow,
+  .cookie-banner__reject { width: 100%; text-align: center; min-height: 44px; }
+  .cookie-banner__text strong { font-size: 0.88rem; }
+  .cookie-banner__text p { font-size: 0.78rem; }
+}
+
+/* ---- 17. Buttons — minimum 44 × 44 touch targets ---- */
+@media (hover: none) and (pointer: coarse) {
+  .btn { min-height: 44px; }
+  button:not(.nav__burger):not(.faq-btn):not(.trek-tab) { min-height: 44px; }
+}
+
+/* ---- 18. Prevent long words / URLs from breaking layout ---- */
+@media (max-width: 640px) {
+  p, li, label, td { overflow-wrap: break-word; word-break: break-word; }
+}
+
+/* ---- 19. Reduce section padding on smallest screens ---- */
+@media (max-width: 360px) {
+  .section { padding: 44px 0; }
+  .container { padding-left: 14px; padding-right: 14px; }
+}
+
+/* ---- 20. Background attachment: fixed causes jank on mobile ---- */
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+}

@@ -263,6 +263,28 @@ if (header) {
 // ---- Mobile burger ----
 const burger   = document.getElementById('burger');
 const navLinks = document.getElementById('nav-links');
+
+// Overlay backdrop — close nav when tapping outside on mobile
+const navOverlay = document.createElement('div');
+navOverlay.id = 'nav-overlay';
+navOverlay.style.cssText = [
+  'position:fixed', 'inset:0', 'z-index:98',
+  'background:rgba(0,0,0,0)', 'display:none', 'cursor:pointer'
+].join(';');
+document.body.appendChild(navOverlay);
+
+function closeNav() {
+  if (navLinks) navLinks.classList.remove('open');
+  if (burger) burger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+  if (burger) burger.setAttribute('aria-expanded', 'false');
+  navOverlay.style.display = 'none';
+  document.body.style.overflow = '';
+  // Also clear any open dropdowns
+  document.querySelectorAll('.nav__dropdown.mobile-open').forEach(d => d.classList.remove('mobile-open'));
+}
+
+navOverlay.addEventListener('click', closeNav);
+
 if (burger && navLinks) {
   burger.addEventListener('click', () => {
     const open = navLinks.classList.toggle('open');
@@ -272,15 +294,21 @@ if (burger && navLinks) {
       spans[0].style.transform = 'translateY(7px) rotate(45deg)';
       spans[1].style.opacity   = '0';
       spans[2].style.transform = 'translateY(-7px) rotate(-45deg)';
+      // Lock scroll & show overlay on mobile
+      if (window.innerWidth <= 768) {
+        document.body.style.overflow = 'hidden';
+        navOverlay.style.display = 'block';
+      }
     } else {
-      spans.forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
+      closeNav();
     }
   });
   navLinks.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      navLinks.classList.remove('open');
-      burger.querySelectorAll('span').forEach(s => { s.style.transform = ''; s.style.opacity = ''; });
-    });
+    link.addEventListener('click', closeNav);
+  });
+  // Clean up on resize to desktop
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 768) closeNav();
   });
 }
 

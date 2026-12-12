@@ -203,6 +203,22 @@ New admin pages: `/admin/courses.html`, `/admin/inventory.html`,
 `snowboarding-courses.html`, `ice-climbing-courses.html`, all linked from
 the nav "Skiing" dropdown and a new homepage "Courses" card slider.
 
+## 15. Scrolling Strip Management (migration 008)
+
+Run `supabase/migrations/008_scrolling_strip.sql`. It adds:
+
+- **`scrolling_strip_config`** — single row of global strip settings
+  (enabled, direction, speed, colors, font-size, letter-spacing, show_dots)
+- **`scrolling_strip_messages`** — the individual messages shown in the strip,
+  with active/inactive state and sort_order for drag-to-reorder
+
+New admin page: `/admin/scrolling-strip.html` — accessible from the sidebar
+under "Scrolling Strip". Allows full management without code changes.
+
+The public site (`fradpaix-dynamic.js`) fetches active messages on page load,
+caches them for 5 minutes in `localStorage`, and applies them live. Changes
+published in the admin are reflected on the next visitor page load.
+
 ## 14. Retire the old CRM (after verification)
 
 Once the new admin CRM has your data, delete these legacy files (they
