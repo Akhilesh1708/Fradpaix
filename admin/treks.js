@@ -367,6 +367,14 @@
       }
       modal.close();
       Toast.ok(isEdit ? CFG.label + ' updated.' : CFG.label + ' created.');
+      // Bust the hero image cache and trips list cache for this slug so the
+      // public detail page and listing card both reflect the new image on next load.
+      var savedSlug = payload.slug || (isEdit ? row.slug : null);
+      if (savedSlug) {
+        try { localStorage.removeItem('fradpaix-hero-' + savedSlug + '-v1'); } catch (e) {}
+      }
+      try { localStorage.removeItem('fradpaix-trips-cache-v1'); } catch (e) {}
+      try { localStorage.removeItem('fradpaix-courses-cache-v1'); } catch (e) {}
       await load();
     });
 

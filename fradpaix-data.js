@@ -118,6 +118,23 @@
   // ---- 1. Synchronous: apply cache before script.js renders ----
   applyIfValid(readCache());
 
+  // ---- Hero cache buster ----
+  // When a fresh DB fetch returns a main_image that differs from what
+  // fradpaix-hero.js cached for a given slug, clear that hero cache so
+  // the detail page shows the new image on the next visit.
+  function bustHeroCacheIfChanged(slug, freshUrl) {
+    if (!slug || !freshUrl) return;
+    var key = 'fradpaix-hero-' + slug + '-v1';
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return; // nothing cached yet — no need to bust
+      var obj = JSON.parse(raw);
+      if (obj.url !== freshUrl) {
+        localStorage.removeItem(key);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   // ---- 2. Background refresh (also warms cache on first visit) ----
   function refresh() {
     var cfg = window.FRADPAIX_SUPABASE;
@@ -136,8 +153,16 @@
       var trips = (pk.data || []).map(function (r) { return rowToTrip(r, 'trek'); })
         .concat((ex.data || []).map(function (r) { return rowToTrip(r, 'expedition'); }));
       if (trips.length) writeCache(trips);
+      // Bust stale hero caches for any trip whose image changed
+      (pk.data || []).concat(ex.data || []).forEach(function (row) {
+        if (row.slug && row.main_image) bustHeroCacheIfChanged(row.slug, row.main_image);
+      });
       var courses = (cs.data || []).map(rowToCourse);
       if (courses.length) writeCourseCache(courses);
+      // Bust stale hero caches for courses
+      (cs.data || []).forEach(function (row) {
+        if (row.slug && row.main_image) bustHeroCacheIfChanged(row.slug, row.main_image);
+      });
     }).catch(function (err) {
       console.warn('[fradpaix-data] background refresh failed (static data in use)', err);
     });

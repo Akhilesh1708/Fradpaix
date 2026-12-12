@@ -1,0 +1,154 @@
+/* ============================================================
+   FRADPAIX — fradpaix-hero.js
+   Dynamic hero background synchronization for detail pages.
+
+   Reads the slug from the page's data attribute, fetches the
+   corresponding main_image from Supabase (packages, expeditions,
+   or courses), and updates the .page-hero__bg background.
+
+   The static background-image in the HTML acts as an instant
+   fallback — it is already painted before this script runs.
+   This script then replaces it with the DB value once fetched,
+   so the page never shows a blank hero.
+
+   Cache strategy:
+   - Per-page: localStorage key "fradpaix-hero-{slug}-v1", TTL 10 min.
+   - Apply cache immediately (zero flash), then refresh in background.
+   - On admin image replacement the cache is busted automatically
+     because the new URL is different and TTL resets.
+
+   Include order on every detail page:
+     supabase-config.js → treks-data.js → fradpaix-data.js
+     → fradpaix-hero.js → fradpaix-dynamic.js → script.js
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  var TTL = 10 * 60 * 1000; // 10 minutes
+
+  /* ---- Find the hero background element ---- */
+  var heroBg = document.querySelector('.page-hero__bg');
+  if (!heroBg) return; // not a detail page
+
+  /* ---- Resolve slug and table from data attributes ---- */
+  // Trek/expedition pages: data-trip-gallery="chanderkhani" (pre-existing)
+  // Course pages:          data-trip-slug="skiing-courses"  (new)
+  var tripSlug = null;
+  var table = null;
+
+  var galleryEl = document.querySelector('[data-trip-gallery]');
+  var slugEl    = document.querySelector('[data-trip-slug]');
+  var courseEl  = document.querySelector('[data-course-slug]');
+
+  if (galleryEl) {
+    tripSlug = galleryEl.getAttribute('data-trip-gallery');
+    // Determine table: check if it appears in the expeditions list
+    // by looking at page URL slug patterns. We detect at runtime via
+    // a DB query that tries packages first, then expeditions.
+    table = 'auto'; // resolved at fetch time
+  } else if (slugEl) {
+    tripSlug = slugEl.getAttribute('data-trip-slug');
+    table = 'courses';
+  } else if (courseEl) {
+    tripSlug = courseEl.getAttribute('data-course-slug');
+    table = 'courses';
+  }
+
+  if (!tripSlug) return; // no slug found — leave static image in place
+
+  var CACHE_KEY = 'fradpaix-hero-' + tripSlug + '-v1';
+
+  /* ---- Apply an image URL to the hero (non-destructive) ---- */
+  function applyImage(url) {
+    if (!url) return;
+    heroBg.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
+  }
+
+  /* ---- Read / write cache ---- */
+  function readCache() {
+    try {
+      var raw = localStorage.getItem(CACHE_KEY);
+      if (!raw) return null;
+      var obj = JSON.parse(raw);
+      if (Date.now() - obj.t > TTL) return null;
+      return obj.url || null;
+    } catch (e) { return null; }
+  }
+
+  function writeCache(url) {
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), url: url }));
+    } catch (e) { /* storage full — ignore */ }
+  }
+
+  /* ---- Fetch main_image from Supabase ---- */
+  function fetchImage() {
+    var cfg = window.FRADPAIX_SUPABASE;
+    if (!window.isSupabaseConfigured || !window.isSupabaseConfigured()) return;
+
+    import('https://esm.sh/@supabase/supabase-js@2').then(function (m) {
+      var client = m.createClient(cfg.url, cfg.anonKey);
+
+      if (table === 'courses') {
+        return client.from('courses')
+          .select('main_image')
+          .eq('slug', tripSlug)
+          .eq('published', true)
+          .limit(1)
+          .then(function (r) { return r.data && r.data[0] ? r.data[0].main_image : null; });
+      }
+
+      // 'auto' — try packages first, then expeditions
+      return client.from('packages')
+        .select('main_image')
+        .eq('slug', tripSlug)
+        .eq('published', true)
+        .limit(1)
+        .then(function (r) {
+          if (r.data && r.data[0] && r.data[0].main_image) {
+            return r.data[0].main_image;
+          }
+          // Not in packages — try expeditions
+          return client.from('expeditions')
+            .select('main_image')
+            .eq('slug', tripSlug)
+            .eq('published', true)
+            .limit(1)
+            .then(function (r2) {
+              return r2.data && r2.data[0] ? r2.data[0].main_image : null;
+            });
+        });
+
+    }).then(function (url) {
+      if (!url) return;
+      writeCache(url);
+      applyImage(url);
+      // Also invalidate the trips list cache so the listing card
+      // reflects the new image on the user's next visit to the listing page.
+      bustListCache(tripSlug);
+    }).catch(function (err) {
+      console.warn('[fradpaix-hero] fetch failed for slug "' + tripSlug + '":', err);
+    });
+  }
+
+  /* ---- Bust the trips list cache for this slug so listing pages ----
+     ---- show the updated image on next load (not stale cache).    ---- */
+  function bustListCache(slug) {
+    // The trips list cache keys are set by fradpaix-data.js.
+    // We clear the entire trips cache so the next listing page load
+    // re-fetches all cards, including the one with the new image.
+    // This is a targeted invalidation — settings/gallery caches are untouched.
+    try { localStorage.removeItem('fradpaix-trips-cache-v1'); } catch (e) {}
+    try { localStorage.removeItem('fradpaix-courses-cache-v1'); } catch (e) {}
+  }
+
+  /* ---- Main: cache-first, then background fetch ---- */
+  var cached = readCache();
+  if (cached) {
+    applyImage(cached); // instant — no flicker
+  }
+  // Always fetch fresh to stay in sync with admin updates
+  fetchImage();
+
+})();
