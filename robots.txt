@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Block admin and CRM pages from indexing
+Disallow: /admin/
+Disallow: /crm
+Disallow: /crm-login
+Disallow: /crm-analytics
+Disallow: /crm-inventory
+
+# Sitemap
+Sitemap: https://fradpaix.com/sitemap.xml

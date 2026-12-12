@@ -92,7 +92,7 @@
           return buildCard({
             type:       'trek',
             title:      row.title,
-            url:        row.page_url || row.slug + '.html',
+            url:        (row.page_url || row.slug).replace(/\.html$/, ''),
             image:      row.main_image || 'image1.jpg',
             region:     row.region || row.eyebrow || '',
             eyebrow:    row.eyebrow || '',
@@ -149,7 +149,7 @@
         var html = r.data.map(function (row) {
           return buildCard({
             title:      row.title,
-            url:        row.page_url || row.slug + '.html',
+            url:        (row.page_url || row.slug).replace(/\.html$/, ''),
             image:      row.main_image || 'image7.jpg',
             region:     row.region || row.eyebrow || '',
             eyebrow:    row.eyebrow || '',

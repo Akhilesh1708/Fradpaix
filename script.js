@@ -136,7 +136,7 @@ window.FradpaixAnalytics = (function () {
     session.views = (session.views || 0) + 1;
     session.pages = session.pages || [];
     session.pages.push({
-      page: window.location.pathname.split('/').pop() || 'index.html',
+      page: window.location.pathname || '/',
       title: document.title,
       referrer: document.referrer || 'direct',
       time: new Date().toLocaleString('en-IN')
@@ -292,9 +292,9 @@ if (burger && navLinks) {
   if (!form || !level || !result) return;
 
   const recommendations = {
-    easy: { name: 'Chanderkhani Pass Trek', href: 'chanderkhani.html', note: 'A scenic, approachable first high-altitude trek.' },
-    moderate: { name: 'Miyar Valley Trek', href: 'miyar-valley.html', note: 'A rewarding wilderness journey with dramatic alpine views.' },
-    hard: { name: 'Bara Bhangal Trek', href: 'bara-bhangal.html', note: 'A serious Himalayan challenge for experienced trekkers.' }
+    easy: { name: 'Chanderkhani Pass Trek', href: '/chanderkhani', note: 'A scenic, approachable first high-altitude trek.' },
+    moderate: { name: 'Miyar Valley Trek', href: '/miyar-valley', note: 'A rewarding wilderness journey with dramatic alpine views.' },
+    hard: { name: 'Bara Bhangal Trek', href: '/bara-bhangal', note: 'A serious Himalayan challenge for experienced trekkers.' }
   };
 
   form.addEventListener('submit', event => {
@@ -434,7 +434,7 @@ if (backToTop) {
             <p class="hs__sub">${esc(t.heroDesc || t.cardDesc)}</p>
             <div class="hs__actions">
               <a href="${esc(t.url)}" class="btn btn--primary">${t.type === 'expedition' ? 'View Expedition' : 'View Trek'}</a>
-              <a href="booking.html?trek=${encodeURIComponent(t.title)}" class="btn btn--ghost">Enquire Now</a>
+              <a href="/booking?trek=${encodeURIComponent(t.title)}" class="btn btn--ghost">Enquire Now</a>
             </div>
           </div>
         </div>
@@ -773,10 +773,34 @@ document.querySelectorAll('.filter-tab').forEach(tab => {
 });
 
 // ---- Active nav link ----
-const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+const currentPage = window.location.pathname.replace(/\/$/, '').split('/').pop() || '';
 document.querySelectorAll('.nav__links > li > a').forEach(a => {
-  if (a.getAttribute('href') === currentPage) a.style.color = 'var(--clr-accent)';
+  const href = a.getAttribute('href');
+  const hrefClean = href ? href.replace(/^\//, '').replace(/\.html$/, '') : '';
+  const current = currentPage.replace(/\.html$/, '');
+  if (hrefClean === current || (hrefClean === '' && current === '')) a.style.color = 'var(--clr-accent)';
 });
+
+// Highlight parent dropdown toggle when on a submenu page
+(function highlightParentNav() {
+  var coursePages = ['skiing-courses', 'snowboarding-courses', 'ice-climbing-courses'];
+  var trekPages   = ['chanderkhani','ghepan-lake','hampta-pass','beas-kund',
+                     'bhrigu-lake','patalsu-peak','miyar-valley','bara-bhangal','parang-la'];
+  var expPages    = ['mt-manirang','mt-yunam','HanumanTibbaExpedition',
+                     'cb13-expedition','cb14-expedition','shinkun-west','shinkun-south',
+                     'deo-tibba','friendship-peak','Kangyatse1','Kangyatse2'];
+
+  var page = currentPage.replace(/\.html$/, '');
+  var toggle = null;
+  if (coursePages.indexOf(page) !== -1) {
+    toggle = document.querySelector('.nav__link--courses');
+  } else if (trekPages.indexOf(page) !== -1) {
+    toggle = document.querySelector('.nav__link--trekking');
+  } else if (expPages.indexOf(page) !== -1) {
+    toggle = document.querySelector('.nav__link--expedition');
+  }
+  if (toggle) toggle.style.color = 'var(--clr-accent)';
+})();
 
 // ---- Smooth scroll ----
 document.querySelectorAll('a[href^="#"]').forEach(a => {
@@ -787,7 +811,7 @@ document.querySelectorAll('a[href^="#"]').forEach(a => {
 });
 
 // ---- Pre-select trip on contact page ----
-if (currentPage === 'contact.html') {
+if (currentPage === 'contact' || currentPage === 'contact.html') {
   const trip = new URLSearchParams(window.location.search).get('trip');
   if (trip) {
     const sel = document.getElementById('adventure');
@@ -1126,7 +1150,7 @@ window.saveEnquiryToDb = async function (payload) {
       location: location,
       subject: subject || 'Contact form enquiry',
       message: message || 'Website enquiry (no message entered)',
-      source: document.title.includes('Home') || window.location.pathname.endsWith('index.html') || window.location.pathname === '/'
+      source: document.title.includes('Home') || window.location.pathname === '/'
         ? 'Homepage contact form'
         : 'Contact form'
     });
@@ -1146,7 +1170,7 @@ window.saveEnquiryToDb = async function (payload) {
         name, email, phone, location,
         trip: subject,          // unified field for CRM
         subject, message,
-        source: document.title.includes('Home') || window.location.pathname.endsWith('index.html') || window.location.pathname === '/'
+        source: document.title.includes('Home') || window.location.pathname === '/'
           ? 'Homepage contact form'
           : 'Contact form'
       });

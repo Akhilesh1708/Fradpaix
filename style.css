@@ -252,6 +252,9 @@ button { cursor: pointer; border: none; background: none; }
 .nav__link--expedition,
 .nav__link--expedition svg path { color: #2bcfce !important; stroke: #2bcfce; }
 
+.nav__link--courses,
+.nav__link--courses svg path { color: #c9a96e !important; stroke: #c9a96e; }
+
 .nav__cta {
   padding: 8px 20px;
   border: 1px solid var(--clr-accent) !important;
