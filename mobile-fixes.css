@@ -1,0 +1,1290 @@
+/* ============================================================
+   FRADPAIX — mobile-fixes.css
+   Targeted fixes for iOS Safari, Android Chrome, and all
+   screen sizes from 320px upward.
+   Load order: after style.css, pages.css, trek.css
+   ============================================================ */
+
+/* ---- 1. Global: prevent horizontal overflow on every page ---- */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* ---- 2. iOS safe-area insets (notch, home bar) ---- */
+body {
+  padding-left:  env(safe-area-inset-left,  0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.container {
+  padding-left:  max(16px, env(safe-area-inset-left,  16px));
+  padding-right: max(16px, env(safe-area-inset-right, 16px));
+}
+
+/* ---- 3. Prevent double-tap zoom; ensure fast tap response ---- */
+a, button, [role="button"], input, select, textarea {
+  touch-action: manipulation;
+}
+
+/* ---- 4. Smooth font rendering on mobile ---- */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---- 5. background-attachment: fixed causes GPU jank on iOS ---- */
+@media (max-width: 1024px) {
+  body {
+    background-attachment: scroll !important;
+  }
+}
+
+/* ============================================================
+   NAVIGATION — comprehensive mobile fix
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  /* Nav height reduction on mobile */
+  :root { --nav-h: 60px; }
+
+  /* Logo size */
+  .nav__logo-img  { height: 40px; }
+  .nav__logo-text { font-size: 1.2rem; letter-spacing: 0.1em; }
+
+  /* Burger: larger tap target */
+  .nav__burger {
+    display: flex !important;
+    padding: 10px 8px;
+    margin-right: -8px;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Full-height scrollable mobile menu */
+  .nav__links {
+    display: none;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: var(--nav-h) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 72px) !important;
+    gap: 0 !important;
+    background: rgba(10, 10, 12, 0.98) !important;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--clr-border) !important;
+    z-index: 99 !important;
+    /* Animate in */
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+
+  .nav__links.open {
+    display: flex !important;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Nav list items */
+  .nav__links > li {
+    width: 100%;
+    padding: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  }
+
+  /* Direct anchor links (non-dropdown) */
+  .nav__links > li > a:not(.nav__drop-toggle):not(.nav__cta) {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 14px 0;
+    font-size: 1rem !important;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.9) !important;
+    width: 100%;
+  }
+
+  /* CTA button full width */
+  .nav__cta {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 48px;
+    margin-top: 16px;
+    padding: 14px !important;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 0.95rem !important;
+  }
+
+  /* ---- Dropdown toggle ---- */
+  .nav__dropdown { width: 100%; }
+
+  .nav__drop-toggle {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    min-height: 52px !important;
+    padding: 14px 0 !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    width: 100% !important;
+    cursor: pointer;
+  }
+
+  /* Rotate chevron when open */
+  .nav__dropdown.mobile-open .nav__drop-toggle svg {
+    transform: rotate(180deg) !important;
+  }
+
+  /* ---- Submenu: hidden by default, shown when .mobile-open ---- */
+  .nav__submenu {
+    position: static !important;
+    transform: none !important;
+    min-width: unset !important;
+    width: 100% !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: none !important;
+    border-left: 2px solid rgba(43, 207, 206, 0.3) !important;
+    border-radius: 0 6px 6px 0 !important;
+    padding: 4px 0 8px 12px !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    /* Hidden by default on mobile */
+    display: none !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    margin-bottom: 8px;
+  }
+
+  .nav__dropdown.mobile-open .nav__submenu {
+    display: flex !important;
+  }
+
+  /* Submenu category header */
+  .nav__submenu-category {
+    margin-bottom: 6px;
+    padding: 8px 0 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  /* Submenu items */
+  .nav__submenu-items {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 0 !important;
+  }
+
+  .nav__submenu li {
+    padding: 0 !important;
+    border: none !important;
+  }
+
+  .nav__submenu a {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 44px !important;
+    padding: 10px 8px !important;
+    font-size: 0.88rem !important;
+    font-weight: 400 !important;
+    color: rgba(255, 255, 255, 0.78) !important;
+    border-radius: 4px;
+  }
+
+  .nav__submenu a:hover {
+    background: rgba(43, 207, 206, 0.1) !important;
+    color: var(--clr-white) !important;
+    padding-left: 12px !important;
+  }
+
+  /* Altitude tags in submenu */
+  .nav__submenu-altitude {
+    margin-left: auto;
+    font-size: 0.72rem;
+    color: var(--clr-muted);
+    white-space: nowrap;
+  }
+
+  /* Desktop hover no longer applies */
+  .nav__dropdown:hover .nav__submenu {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav { padding: 0 12px; }
+  .nav__logo-text { display: none; }
+  .nav__logo-img  { height: 36px; }
+  .nav__burger span { width: 20px; }
+}
+
+
+/* ============================================================
+   HERO SLIDER — mobile
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .hero-slider {
+    height: 100svh;
+    height: 100vh; /* fallback */
+    min-height: 520px;
+  }
+
+  .hs__content {
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: calc(var(--nav-h) + 24px);
+    max-width: 100%;
+  }
+
+  .hs__eyebrow { font-size: 0.68rem; letter-spacing: 0.18em; margin-bottom: 12px; }
+
+  .hs__title {
+    font-size: clamp(1.9rem, 10vw, 3rem) !important;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .hs__sub {
+    font-size: 0.88rem;
+    line-height: 1.75;
+    margin-bottom: 20px;
+    max-width: 100%;
+  }
+
+  .hs__actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .hs__actions .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 48px;
+    font-size: 0.9rem;
+  }
+
+  /* Stats bar */
+  .hs__stats-bar {
+    gap: 8px 16px;
+    padding: 0 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    bottom: 20px;
+    width: 100%;
+    left: 0;
+    transform: none;
+  }
+
+  .hs__stat { min-width: 60px; align-items: center; text-align: center; }
+  .hs__stat-num   { font-size: 1rem; }
+  .hs__stat-label { font-size: 0.57rem; }
+
+  /* Dots */
+  .hs__dots { bottom: 68px; gap: 7px; }
+  .hs__dot  { width: 6px; height: 6px; }
+  .hs__dot--active { width: 20px; }
+
+  /* Progress bar */
+  .hs__progress { height: 3px; }
+
+  /* Pill hidden on mobile */
+  .hs__pill { display: none !important; }
+
+  /* Arrows hidden on mobile */
+  .hs__arrow { display: none !important; }
+}
+
+@media (max-width: 380px) {
+  .hs__title { font-size: 1.75rem !important; }
+  .hs__stats-bar { gap: 6px 12px; }
+  .hs__stat { min-width: 52px; }
+}
+
+
+/* ============================================================
+   MARQUEE STRIP — prevent horizontal overflow
+   ============================================================ */
+
+.marquee-strip { overflow: hidden; }
+
+@media (max-width: 480px) {
+  .marquee-strip { padding: 11px 0; }
+  .marquee-track span { font-size: 0.65rem; letter-spacing: 0.08em; }
+  .marquee-track { gap: 18px; }
+}
+
+
+/* ============================================================
+   CARD SLIDER — mobile (treks, expeditions, courses)
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .cs__track {
+    gap: 14px;
+    padding: 0 20px;
+  }
+
+  .cs__card,
+  .cs__track .trip-detail-card {
+    flex: 0 0 calc(100vw - 56px) !important;
+    min-width: 0;
+  }
+
+  /* Arrows hidden on touch screens */
+  .cs__arrow { display: none !important; }
+
+  .trip-detail-card__img { height: 200px; }
+
+  .trip-detail-card__footer {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .trip-detail-card__footer .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cs__card,
+  .cs__track .trip-detail-card {
+    flex: 0 0 calc(100vw - 44px) !important;
+  }
+  .cs__track { padding: 0 14px; gap: 12px; }
+}
+
+/* Touch devices: hide drag-only controls */
+@media (hover: none) and (pointer: coarse) {
+  .cs__arrow { display: none !important; }
+}
+
+
+/* ============================================================
+   SECTION TYPOGRAPHY — mobile
+   ============================================================ */
+
+@media (max-width: 480px) {
+  .section { padding: 52px 0; }
+  .section-title  { font-size: clamp(1.6rem, 7.5vw, 2.3rem); }
+  .section-desc   { font-size: 0.88rem; }
+  .section-header { margin-bottom: 32px; }
+  .section-eyebrow { font-size: 0.68rem; letter-spacing: 0.14em; }
+}
+
+@media (max-width: 360px) {
+  .section { padding: 44px 0; }
+  .container { padding-left: 14px; padding-right: 14px; }
+}
+
+
+/* ============================================================
+   ABOUT SECTION — mobile
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .about__inner { gap: 36px; }
+  .about__content p { font-size: 0.9rem; }
+}
+
+@media (max-width: 480px) {
+  .about__badge { width: 82px; height: 82px; bottom: -16px; right: -8px; }
+  .about__badge-num  { font-size: 1.5rem; }
+  .about__badge-text { font-size: 0.55rem; }
+  .about__pillars { gap: 16px; margin: 24px 0 28px; }
+  .about__pillars li { gap: 12px; }
+  .about__pillars svg { width: 20px; height: 20px; flex-shrink: 0; }
+}
+
+
+/* ============================================================
+   HOMEPAGE GALLERY GRID — mobile
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .gallery__grid {
+    grid-template-columns: 1fr 1fr !important;
+    grid-template-rows: none !important;
+  }
+  .gallery__item--1,
+  .gallery__item--4 { grid-column: 1 / -1; }
+  .gallery__grid > div { height: 200px !important; }
+}
+
+@media (max-width: 400px) {
+  .gallery__grid { grid-template-columns: 1fr !important; }
+  .gallery__item--1,
+  .gallery__item--4 { grid-column: 1; }
+  .gallery__grid > div { height: 220px !important; }
+}
+
+
+/* ============================================================
+   TESTIMONIALS — mobile
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .testimonials__grid { grid-template-columns: 1fr; gap: 16px; }
+  .testi-card { padding: 24px; }
+  .testi-card--featured { transform: none; }
+}
+
+
+/* ============================================================
+   PAGE HERO (inner pages) — mobile
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .page-hero {
+    height: 360px;
+    min-height: 300px;
+  }
+  .page-hero__content {
+    padding-bottom: 36px;
+    padding-top: calc(var(--nav-h) + 8px);
+  }
+  .page-hero__title {
+    font-size: clamp(1.7rem, 7.5vw, 2.6rem);
+    line-height: 1.1;
+  }
+  .page-hero__sub {
+    font-size: 0.85rem;
+    line-height: 1.75;
+    max-width: 100%;
+  }
+  .page-hero__eyebrow { font-size: 0.65rem; }
+}
+
+@media (max-width: 480px) {
+  .page-hero { height: 320px; }
+  .page-hero__title { font-size: clamp(1.5rem, 8.5vw, 2rem); }
+}
+
+
+/* ============================================================
+   TRIPS FULL GRID (trekking.html, expedition.html) — mobile
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .trips-full-grid { grid-template-columns: repeat(2, 1fr) !important; gap: 20px; }
+}
+
+@media (max-width: 640px) {
+  .trips-full-grid { grid-template-columns: 1fr !important; gap: 16px; }
+}
+
+@media (max-width: 480px) {
+  .trip-detail-card__img  { height: 185px; }
+  .trip-detail-card__body { padding: 16px; gap: 8px; }
+  .trip-detail-card__title { font-size: 1rem; }
+  .trip-detail-card__price-val { font-size: 1.15rem; }
+  .trip-detail-card__footer {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .trip-detail-card__footer .btn {
+    width: 100%;
+    justify-content: center;
+    min-height: 44px;
+  }
+  /* Stats: 2 per row */
+  .trip-detail-card__stats {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .trip-stat { flex: 1 1 calc(50% - 6px); min-width: 0; }
+}
+
+
+/* ============================================================
+   ENQUIRY STRIP + FORM — mobile
+   ============================================================ */
+
+@media (max-width: 860px) {
+  .enquiry-strip__inner { grid-template-columns: 1fr !important; gap: 28px; }
+}
+
+@media (max-width: 540px) {
+  .enquiry-strip { padding: 40px 0 48px; }
+  .enquiry-strip__heading { font-size: 1.35rem; line-height: 1.3; }
+  .enq-form { padding: 18px 14px; }
+  .enq-form__grid { grid-template-columns: 1fr !important; gap: 10px; margin-bottom: 10px; }
+  .enq-form__group input,
+  .enq-form__group select,
+  .enq-form__group textarea {
+    font-size: 0.9rem;
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .enq-form__group textarea { min-height: 80px; }
+  .enq-form__submit { min-height: 46px; font-size: 0.85rem; }
+}
+
+@media (max-width: 360px) {
+  .enq-form { padding: 14px 10px; }
+  .enquiry-strip__heading { font-size: 1.2rem; }
+}
+
+
+/* ============================================================
+   CONTACT PAGE — mobile
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .contact-page__grid { grid-template-columns: 1fr !important; gap: 32px; }
+  .contact-page__grid--simple { grid-template-columns: 1fr !important; gap: 32px; }
+  .contact-form-box { padding: 22px 16px; }
+  .contact-title { font-size: clamp(1.6rem, 7vw, 2.6rem); }
+  .contact-form-box--simple .form-row { grid-template-columns: 1fr !important; gap: 12px; }
+  .contact-form-box--simple input,
+  .contact-form-box--simple textarea {
+    min-height: 48px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+  }
+  .contact-form-box--simple textarea { min-height: 120px; }
+  .contact-form-box--simple .btn { min-height: 50px; font-size: 0.9rem; }
+}
+
+@media (max-width: 480px) {
+  .form-row { grid-template-columns: 1fr !important; gap: 12px; }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    font-size: 0.95rem;
+    padding: 12px 14px;
+  }
+  .form-group textarea { min-height: 100px; }
+}
+
+
+/* ============================================================
+   FOOTER — mobile
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .footer__inner {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 32px;
+    padding: 56px 20px 36px;
+  }
+  .footer__brand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 480px) {
+  .footer__inner {
+    grid-template-columns: 1fr !important;
+    gap: 24px;
+    padding: 44px 16px 28px;
+  }
+  .footer__col h4 { margin-bottom: 14px; }
+  .footer__col ul { gap: 8px; }
+  .footer__logo-img { height: 40px; }
+  .footer__bottom { padding: 16px; }
+  .footer__bottom .container {
+    flex-direction: column;
+    gap: 6px;
+    text-align: center;
+    padding: 0;
+  }
+}
+
+
+/* ============================================================
+   FLOATING BUTTONS — safe area aware
+   ============================================================ */
+
+.wa-float {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 20px);
+  right: calc(env(safe-area-inset-right, 0px) + 20px);
+}
+
+@media (max-width: 480px) {
+  .wa-float {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+    right: 14px;
+    width: 50px;
+    height: 50px;
+  }
+  .wa-float svg { width: 24px; height: 24px; }
+
+  .back-to-top {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+    right: 14px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .book-float {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 76px);
+    right: 14px;
+    width: 50px;
+    height: 50px;
+  }
+  .book-float svg { width: 22px; height: 22px; }
+}
+
+
+/* ============================================================
+   TREK DETAIL PAGES — mobile (trek.css additions)
+   ============================================================ */
+
+/* Stats bar: 2-col grid on phones */
+@media (max-width: 540px) {
+  .trek-stats-bar__inner { flex-wrap: wrap; }
+  .trek-qstat {
+    flex: 1 1 calc(50% - 1px);
+    min-width: 0;
+    border-right: 1px solid var(--clr-border);
+    border-bottom: 1px solid var(--clr-border);
+    padding: 13px 10px;
+  }
+  .trek-qstat:nth-child(2n) { border-right: none; }
+  .trek-qstat:nth-last-child(-n+2) { border-bottom: none; }
+  .trek-qstat__label { font-size: 0.58rem; letter-spacing: 0.08em; }
+  .trek-qstat__val   { font-size: 0.82rem; }
+  .trek-qstat__icon  { font-size: 1rem; }
+}
+
+/* Tab bar: horizontal scroll */
+@media (max-width: 640px) {
+  .trek-tabs { top: var(--nav-h); }
+  .trek-tabs__inner {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .trek-tabs__inner::-webkit-scrollbar { display: none; }
+  .trek-tab {
+    padding: 13px 13px;
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* Trek body */
+@media (max-width: 1024px) {
+  .trek-body { grid-template-columns: 1fr !important; padding: 0 20px 64px; gap: 0; }
+  .trek-sticky-sidebar { position: static; margin-top: 48px; }
+}
+
+@media (max-width: 768px) {
+  .trek-body { display: block; padding: 0 16px 52px; }
+  .trek-panel { padding-top: 28px; }
+}
+
+@media (max-width: 480px) {
+  .trek-body { padding: 0 14px 44px; }
+  .trek-panel { padding-top: 24px; }
+}
+
+/* Overview grid: 2-col on phones */
+@media (max-width: 640px) {
+  .trek-overview-grid { grid-template-columns: 1fr 1fr !important; gap: 10px; margin-bottom: 28px; }
+  .trek-info-card { padding: 12px 14px; }
+  .trek-info-card__value { font-size: 0.85rem; }
+}
+
+@media (max-width: 360px) {
+  .trek-overview-grid { grid-template-columns: 1fr !important; gap: 8px; }
+}
+
+/* Accordion */
+@media (max-width: 640px) {
+  .trek-acc-btn { padding: 15px 16px; gap: 10px; }
+  .trek-acc-day { font-size: 0.6rem; padding: 4px 9px; }
+  .trek-acc-title { font-size: 0.88rem; }
+  .trek-acc-meta { font-size: 0.7rem; gap: 8px; }
+  .trek-acc-chevron { width: 28px; height: 28px; flex-shrink: 0; }
+  .trek-acc-chevron svg { width: 14px; height: 14px; }
+  .trek-acc-content { padding: 0 16px 18px; padding-top: 16px; }
+  .trek-acc-content p { font-size: 0.85rem; line-height: 1.8; }
+  .trek-acc-item.open .trek-acc-body { max-height: 1200px; }
+}
+
+/* Inc/Exc grid */
+@media (max-width: 640px) {
+  .inc-exc-grid { grid-template-columns: 1fr !important; gap: 14px; }
+  .inc-box, .exc-box { padding: 22px 18px; }
+}
+
+/* Gear grid */
+@media (max-width: 640px) {
+  .trek-gear-grid { grid-template-columns: 1fr !important; gap: 12px; }
+  .trek-gear-box { padding: 18px; }
+}
+
+/* Cancellation table: stack on phones */
+@media (max-width: 480px) {
+  .cancel-row { grid-template-columns: 1fr !important; }
+  .cancel-row > span {
+    border-right: none !important;
+    border-bottom: 1px solid var(--clr-border);
+    padding: 9px 12px;
+    font-size: 0.8rem;
+  }
+  .cancel-row > span:last-child { border-bottom: none; }
+  .cancel-row--header { display: none; }
+}
+
+/* Booking modal: sheet on mobile */
+@media (max-width: 540px) {
+  .booking-modal { padding: 10px; align-items: flex-end; }
+  .booking-modal__content {
+    border-radius: 16px 16px 0 0;
+    max-height: 92vh;
+    width: 100%;
+  }
+  .booking-modal__header { padding: 20px 18px 14px; }
+  .booking-modal__body   { padding: 16px 18px; }
+  .booking-modal__title  { font-size: 1.2rem; }
+}
+
+
+/* ============================================================
+   BOOKING PAGE (booking.html) — mobile
+   ============================================================ */
+
+@media (max-width: 960px) {
+  .enquire-shell {
+    grid-template-columns: 1fr !important;
+  }
+  .enquire-sidebar { position: static !important; }
+}
+
+@media (max-width: 640px) {
+  .enquire-grid { grid-template-columns: 1fr !important; }
+  .enquire-workspace { padding: 40px 0 60px; }
+}
+
+@media (max-width: 480px) {
+  .enquire-card,
+  .enquire-sidebar { padding: 20px 16px !important; }
+  .enquire-card input,
+  .enquire-card select,
+  .enquire-card textarea { padding: 10px 12px !important; font-size: 0.88rem !important; }
+  .enquire-submit { min-height: 46px !important; font-size: 0.85rem !important; }
+}
+
+
+/* ============================================================
+   BUTTONS — minimum 44 × 44 touch targets on touch devices
+   ============================================================ */
+
+@media (hover: none) and (pointer: coarse) {
+  .btn { min-height: 44px; }
+  button:not(.nav__burger):not(.faq-btn):not(.trek-tab):not(.trek-acc-btn) {
+    min-height: 44px;
+  }
+  .trek-tab { min-height: 44px; display: inline-flex !important; align-items: center; }
+  .faq-btn  { min-height: 48px; }
+  .trek-acc-btn { min-height: 56px; }
+}
+
+
+/* ============================================================
+   FAQ — mobile
+   ============================================================ */
+
+@media (max-width: 480px) {
+  .faq-btn {
+    font-size: 0.85rem;
+    padding: 15px 0;
+    gap: 10px;
+  }
+  .faq-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .faq-answer p { font-size: 0.84rem; }
+  .faq-item.open .faq-answer { max-height: 400px; }
+}
+
+
+/* ============================================================
+   HIGHLIGHT STRIP — mobile
+   ============================================================ */
+
+@media (max-width: 540px) {
+  .highlight-strip { padding: 32px 0; }
+  .highlight-strip__inner { flex-direction: column; gap: 18px; align-items: flex-start; }
+  .highlight-strip__text h2 { font-size: 1.4rem; }
+  .btn--dark {
+    width: 100%;
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    min-height: 46px;
+  }
+}
+
+
+/* ============================================================
+   GALLERY PAGE (gallery.html) — mobile
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .gallery-full__grid { grid-template-columns: 1fr 1fr !important; gap: 5px; }
+  .gallery-full__item--wide,
+  .gallery-full__item--tall { grid-column: 1 !important; grid-row: auto !important; }
+  .gallery-full__img { height: 180px !important; }
+  .gallery-full__item--tall .gallery-full__img { min-height: 180px !important; }
+}
+
+@media (max-width: 400px) {
+  .gallery-full__grid { grid-template-columns: 1fr !important; }
+  .gallery-full__img  { height: 220px !important; }
+}
+
+
+/* ============================================================
+   ABOUT PAGE — mobile
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .values-grid { grid-template-columns: 1fr !important; gap: 14px; }
+  .value-card { padding: 22px 18px; }
+}
+
+@media (max-width: 540px) {
+  .team-grid { grid-template-columns: 1fr 1fr !important; gap: 14px; }
+  .team-card__img { height: 200px; }
+}
+
+@media (max-width: 380px) {
+  .team-grid { grid-template-columns: 1fr !important; }
+  .team-card__img { height: 220px; }
+}
+
+
+/* ============================================================
+   SEASON / INFO PANELS — mobile
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .info-panels { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 480px) {
+  .season-grid { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+  .season-card { padding: 18px 14px; }
+}
+
+@media (max-width: 360px) {
+  .season-grid { grid-template-columns: 1fr !important; }
+}
+
+
+/* ============================================================
+   COOKIE BANNER — mobile
+   ============================================================ */
+
+@media (max-width: 480px) {
+  .cookie-banner {
+    left: 8px;
+    right: 8px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    padding: 18px 16px 14px;
+  }
+  .cookie-banner__actions { flex-direction: column-reverse; gap: 8px; }
+  .cookie-banner__allow,
+  .cookie-banner__reject {
+    width: 100%;
+    text-align: center;
+    min-height: 44px;
+  }
+  .cookie-banner__text strong { font-size: 0.88rem; }
+  .cookie-banner__text p { font-size: 0.78rem; }
+}
+
+
+/* ============================================================
+   TRIP FINDER — mobile
+   ============================================================ */
+
+@media (max-width: 768px) {
+  .trip-finder { margin: -20px 12px 0; }
+  .trip-finder__inner {
+    padding: 22px 18px;
+    gap: 16px;
+    grid-template-columns: 1fr !important;
+  }
+  .trip-finder__form { grid-template-columns: 1fr !important; gap: 10px; }
+  .trip-finder__form .btn { width: 100%; justify-content: center; min-height: 46px; }
+}
+
+@media (max-width: 480px) {
+  .trip-finder { margin: -14px 8px 0; }
+  .trip-finder__inner { padding: 18px 14px; gap: 12px; }
+  .trip-finder__intro h2 { font-size: 1.3rem; }
+}
+
+
+/* ============================================================
+   BREADCRUMB — mobile
+   ============================================================ */
+
+@media (max-width: 480px) {
+  .breadcrumb { font-size: 0.7rem; gap: 5px; flex-wrap: wrap; line-height: 1.6; }
+}
+
+
+/* ============================================================
+   FILTER TABS — mobile
+   ============================================================ */
+
+@media (max-width: 540px) {
+  .filter-tabs { gap: 6px; margin-bottom: 28px; }
+  .filter-tab { padding: 7px 14px; font-size: 0.75rem; }
+}
+
+
+/* ============================================================
+   LONG WORD / URL OVERFLOW PREVENTION
+   ============================================================ */
+
+@media (max-width: 640px) {
+  p, li, label, td, h1, h2, h3, h4 {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+}
+
+
+/* ============================================================
+   ADMIN PAGES — responsive (preserve existing functionality)
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .admin-shell { flex-direction: column !important; }
+  .main { width: 100% !important; }
+  .content { padding: 14px !important; }
+}
+
+@media (max-width: 600px) {
+  .stats { grid-template-columns: 1fr 1fr !important; gap: 10px; }
+  .stat-card .num { font-size: 1.5rem; }
+}
+
+@media (max-width: 540px) {
+  .quick-actions { flex-direction: column !important; }
+  .quick-actions .btn { width: 100%; justify-content: center; min-height: 44px; }
+  .panel__head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .topbar { padding: 12px 16px; }
+  .topbar h1 { font-size: 1rem; }
+}
+
+@media (max-width: 360px) {
+  .stats { grid-template-columns: 1fr !important; }
+}
+
+
+/* ============================================================
+   TABLET LAYOUT FIXES (769px – 1024px)
+   ============================================================ */
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .hs__title { font-size: clamp(2.6rem, 5vw, 4rem) !important; }
+  .cs__card  { flex: 0 0 300px; }
+  .cs__track .trip-detail-card { flex: 0 0 300px; }
+}
+
+
+/* ============================================================
+   NAV CONFLICT RESOLUTION
+   style.css has 3 separate @media blocks defining .nav__links
+   on mobile. This block is the definitive final word since
+   mobile-fixes.css loads last.
+   ============================================================ */
+
+@media (max-width: 768px) {
+
+  /* Reset any conflicting display rules from earlier style.css blocks */
+  .nav__links {
+    display: none !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: var(--nav-h) !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 72px) !important;
+    gap: 0 !important;
+    background: rgba(10, 10, 12, 0.98) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border-bottom: 1px solid var(--clr-border) !important;
+    z-index: 99 !important;
+    max-height: none !important;
+    /* Animate — fade + slide */
+    opacity: 0 !important;
+    transform: translateY(-8px) !important;
+    transition: opacity 0.22s ease, transform 0.22s ease !important;
+  }
+
+  .nav__links.open {
+    display: flex !important;
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+  }
+
+  /* List items */
+  .nav__links > li {
+    width: 100% !important;
+    padding: 0 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  }
+
+  /* All direct anchor children */
+  .nav__links > li > a {
+    display: flex !important;
+    align-items: center !important;
+    min-height: 52px !important;
+    padding: 14px 0 !important;
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+    width: 100% !important;
+  }
+
+  /* CTA override */
+  .nav__links .nav__cta {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100% !important;
+    min-height: 48px !important;
+    margin-top: 16px !important;
+    padding: 14px !important;
+    border-radius: 6px !important;
+    text-align: center !important;
+    font-size: 0.95rem !important;
+  }
+}
+
+/* ============================================================
+   DESKTOP NAV — restore after mobile overrides
+   ============================================================ */
+
+@media (min-width: 769px) {
+  /* Show nav links on desktop */
+  .nav__links {
+    display: flex !important;
+    flex-direction: row !important;
+    position: static !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    overflow-y: visible !important;
+    padding: 0 !important;
+    gap: 36px !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-bottom: none !important;
+    z-index: auto !important;
+    max-height: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* Restore normal list items on desktop */
+  .nav__links > li {
+    padding: 0 !important;
+    border-bottom: none !important;
+    width: auto !important;
+  }
+
+  .nav__links > li > a {
+    display: inline-flex !important;
+    align-items: center !important;
+    min-height: auto !important;
+    padding: 0 !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    color: rgba(255,255,255,0.75) !important;
+    width: auto !important;
+  }
+
+  /* CTA on desktop */
+  .nav__links .nav__cta {
+    display: inline-flex !important;
+    width: auto !important;
+    min-height: auto !important;
+    margin-top: 0 !important;
+    padding: 8px 20px !important;
+    color: var(--clr-accent) !important;
+  }
+
+  /* Desktop submenu: opacity/visibility controlled by hover */
+  .nav__dropdown .nav__submenu {
+    position: absolute !important;
+    display: block !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+  }
+
+  .nav__dropdown:hover .nav__submenu {
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+}
+
+
+/* ============================================================
+   FINAL POLISH — small remaining fixes
+   ============================================================ */
+
+/* Hero stats: prevent overflow on 320px */
+.hs__stats-bar {
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Page hero: ensure content never overflows on tiny phones */
+.page-hero__content {
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* Nav overlay z-index: sits behind mobile menu (z-index 99) */
+#nav-overlay { z-index: 97 !important; }
+
+/* Submenu altitude tag: don't shrink on narrow screens */
+.nav__submenu-altitude {
+  flex-shrink: 0;
+  margin-left: auto;
+  padding-left: 8px;
+}
+
+/* Trip finder: prevent overflow on 320px screens */
+@media (max-width: 360px) {
+  .trip-finder { margin-left: 8px; margin-right: 8px; }
+  .trip-finder__inner { padding: 16px 12px; }
+}
+
+/* Journal cards: stack on mobile */
+@media (max-width: 768px) {
+  .journal__grid { grid-template-columns: 1fr !important; gap: 20px; }
+  .journal-card__img { height: 180px; }
+}
+
+/* Testimonials: readable quote text on phones */
+@media (max-width: 480px) {
+  .testi-card p { font-size: 0.88rem; line-height: 1.75; }
+  .testi-card { padding: 20px 18px; }
+}
+
+/* Gallery lightbox: safe padding for notched phones */
+.gallery-lightbox {
+  padding: max(20px, env(safe-area-inset-top, 20px))
+           max(20px, env(safe-area-inset-right, 20px))
+           max(20px, env(safe-area-inset-bottom, 20px))
+           max(20px, env(safe-area-inset-left, 20px));
+}
+
+/* Back-to-top: clear of WhatsApp float */
+@media (max-width: 768px) {
+  .back-to-top {
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 84px);
+    right: 16px;
+  }
+}
+
+/* Trek quick stats: icon visible on all sizes except 320px */
+@media (max-width: 360px) {
+  .trek-qstat__icon { display: none; }
+}
+
+/* Info panel icons: scale down on phones */
+@media (max-width: 480px) {
+  .info-panel__icon { font-size: 1.6rem; margin-bottom: 10px; }
+  .info-panel { padding: 24px 18px; }
+  .info-panel h3 { font-size: 1rem; margin-bottom: 10px; }
+  .info-panel li { font-size: 0.82rem; }
+}
+
+/* Filter tabs: horizontal scroll on phones */
+@media (max-width: 540px) {
+  .filter-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .filter-tab { flex-shrink: 0; }
+}
+
+/* Enquiry strip: contacts don't overflow */
+@media (max-width: 480px) {
+  .enquiry-strip__contact {
+    font-size: 0.8rem;
+    word-break: break-all;
+  }
+}
+
+/* Trek list: readable on 320px */
+@media (max-width: 360px) {
+  .trek-list li { font-size: 0.8rem; }
+  .trek-info-card__value { font-size: 0.8rem; }
+}
+
+/* Page hero sub text: clamp to viewport on tiny phones */
+@media (max-width: 360px) {
+  .page-hero__sub { font-size: 0.8rem; line-height: 1.65; }
+  .page-hero__title { font-size: clamp(1.3rem, 9vw, 1.8rem); }
+}
+
+/* Adventure cards on trekking/expedition listing: image height */
+@media (max-width: 360px) {
+  .trip-detail-card__img { height: 160px; }
+}
+
+/* Enquiry form success message */
+.enq-form__success {
+  overflow-wrap: break-word;
+}
+
+/* Booking modal: prevent overflow on 320px */
+@media (max-width: 360px) {
+  .booking-modal__content { margin: 0 4px; }
+  .booking-modal__title { font-size: 1.1rem; }
+}
+
+/* Admin pages: navigation responsive */
+@media (max-width: 768px) {
+  .admin-nav { width: 100% !important; height: auto !important; }
+  .admin-nav .nav-links { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px; }
+}

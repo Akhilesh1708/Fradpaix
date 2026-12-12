@@ -213,7 +213,7 @@ function fset(id, v) { var el = document.getElementById(id); if (el) el.value = 
 
 // ---- Image upload to Supabase Storage (authenticated admins only) ----
 var ImageUpload = (function () {
-  var BUCKET = 'site-images';
+  var BUCKET = 'fradpaix-images';
   var MAX_BYTES = 5 * 1024 * 1024; // 5 MB
   var ALLOWED = { 'image/jpeg': 'jpg', 'image/jpg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 

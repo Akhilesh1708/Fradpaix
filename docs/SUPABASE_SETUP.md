@@ -49,7 +49,7 @@ here in the dashboard. Nobody can promote themselves from the browser.
 ## 5. Create the storage bucket
 
 1. Dashboard → **Storage** → New bucket.
-2. Name: `site-images`
+2. Name: `fradpaix-images`
 3. **Public bucket: YES** (visitors must view images).
 4. Run `supabase/migrations/004_storage.sql` (if not done in step 2).
 

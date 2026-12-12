@@ -176,7 +176,7 @@
     if (!track) return;
 
     function render(items) {
-      if (!Array.isArray(items) || !items.length) { track.parentElement.parentElement.style.display = 'none'; return; }
+      if (!Array.isArray(items) || !items.length) { return; } // keep static fallback visible
       var frag = items.map(function (c) {
         return '<article class="cs__card trip-detail-card">' +
           '<div class="trip-detail-card__img" style="background-image:url(\'' + esc(c.image) + '\')">' +

@@ -362,7 +362,7 @@
         return;
       }
       // If main image was replaced, remove the old storage file
-      if (isEdit && uploadedPath && row.main_image && row.main_image.indexOf('site-images') === -1) {
+      if (isEdit && uploadedPath && row.main_image && row.main_image.indexOf('fradpaix-images') === -1) {
         ImageUpload.remove(uploadedPath); // new file already stored; nothing to do
       }
       modal.close();

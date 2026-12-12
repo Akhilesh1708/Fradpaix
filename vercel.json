@@ -31,7 +31,8 @@
     { "source": "/mt-manirang.html",         "destination": "/mt-manirang",        "permanent": true },
     { "source": "/mt-yunam.html",            "destination": "/mt-yunam",           "permanent": true },
     { "source": "/shinkun-south.html",       "destination": "/shinkun-south",      "permanent": true },
-    { "source": "/shinkun-west.html",        "destination": "/shinkun-west",       "permanent": true }
+    { "source": "/shinkun-west.html",        "destination": "/shinkun-west",       "permanent": true },
+    { "source": "/courses.html",             "destination": "/courses",            "permanent": true }
   ],
   "headers": [
     {

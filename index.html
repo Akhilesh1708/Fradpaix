@@ -7,6 +7,7 @@
   <title>Fradpaix — Adventure Awaits</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="mobile-fixes.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet" />
@@ -66,7 +67,7 @@
           </div>
         </li>
         <li class="nav__dropdown">
-          <a href="/skiing-courses" class="nav__drop-toggle nav__link--courses">Courses <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+          <a href="/courses" class="nav__drop-toggle nav__link--courses">Courses <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
           <div class="nav__submenu">
             <div class="nav__submenu-category">
               <div class="nav__submenu-title">COURSES</div>
@@ -270,7 +271,73 @@
       <div class="cs__wrapper">
         <div class="cs__viewport">
           <div class="cs__track" id="cs-track-courses" data-dynamic="home-courses">
-
+            <!-- Static fallback — replaced by Supabase data when available -->
+            <article class="cs__card trip-detail-card">
+              <div class="trip-detail-card__img" style="background-image:url('image7.jpg')">
+                <span class="trip-detail-card__badge" style="background:#c9a96e;color:#0d0d0d">SKIING</span>
+              </div>
+              <div class="trip-detail-card__body">
+                <span class="trip-detail-card__tag">Solang Valley · Manali</span>
+                <h3 class="trip-detail-card__title">Skiing Courses</h3>
+                <p class="trip-detail-card__desc">Learn to ski on the snowfields of Solang Valley with certified instructors. Beginner to advanced levels available.</p>
+                <div class="trip-detail-card__stats">
+                  <div class="trip-stat"><span class="trip-stat__label">Duration</span><span class="trip-stat__val">Multi-day</span></div>
+                  <div class="trip-stat"><span class="trip-stat__label">Level</span><span class="trip-stat__val">All Levels</span></div>
+                  <div class="trip-stat"><span class="trip-stat__label">Category</span><span class="trip-stat__val">Skiing</span></div>
+                </div>
+                <div class="trip-detail-card__footer">
+                  <div class="trip-detail-card__price">
+                    <span class="trip-detail-card__price-label">Starting from</span>
+                    <span class="trip-detail-card__price-val" style="font-size:1rem">Price on Request</span>
+                  </div>
+                  <a href="/skiing-courses" class="btn btn--primary">View Course →</a>
+                </div>
+              </div>
+            </article>
+            <article class="cs__card trip-detail-card">
+              <div class="trip-detail-card__img" style="background-image:url('image2.jpg')">
+                <span class="trip-detail-card__badge" style="background:#c9a96e;color:#0d0d0d">SNOWBOARDING</span>
+              </div>
+              <div class="trip-detail-card__body">
+                <span class="trip-detail-card__tag">Solang Valley · Manali</span>
+                <h3 class="trip-detail-card__title">Snowboarding Courses</h3>
+                <p class="trip-detail-card__desc">Ride the Himalayan snow with expert coaches. Covering stance, carving, freestyle basics and backcountry awareness.</p>
+                <div class="trip-detail-card__stats">
+                  <div class="trip-stat"><span class="trip-stat__label">Duration</span><span class="trip-stat__val">Multi-day</span></div>
+                  <div class="trip-stat"><span class="trip-stat__label">Level</span><span class="trip-stat__val">All Levels</span></div>
+                  <div class="trip-stat"><span class="trip-stat__label">Category</span><span class="trip-stat__val">Snowboarding</span></div>
+                </div>
+                <div class="trip-detail-card__footer">
+                  <div class="trip-detail-card__price">
+                    <span class="trip-detail-card__price-label">Starting from</span>
+                    <span class="trip-detail-card__price-val" style="font-size:1rem">Price on Request</span>
+                  </div>
+                  <a href="/snowboarding-courses" class="btn btn--primary">View Course →</a>
+                </div>
+              </div>
+            </article>
+            <article class="cs__card trip-detail-card">
+              <div class="trip-detail-card__img" style="background-image:url('image1.jpg')">
+                <span class="trip-detail-card__badge">ICE CLIMBING</span>
+              </div>
+              <div class="trip-detail-card__body">
+                <span class="trip-detail-card__tag">Frozen Falls · Manali</span>
+                <h3 class="trip-detail-card__title">Ice Climbing Courses</h3>
+                <p class="trip-detail-card__desc">Technical ice climbing on frozen waterfalls — ice tool technique, screw placement, anchor systems and multi-pitch progression.</p>
+                <div class="trip-detail-card__stats">
+                  <div class="trip-stat"><span class="trip-stat__label">Duration</span><span class="trip-stat__val">Multi-day</span></div>
+                  <div class="trip-stat"><span class="trip-stat__label">Level</span><span class="trip-stat__val">Experienced</span></div>
+                  <div class="trip-stat"><span class="trip-stat__label">Category</span><span class="trip-stat__val">Ice Climbing</span></div>
+                </div>
+                <div class="trip-detail-card__footer">
+                  <div class="trip-detail-card__price">
+                    <span class="trip-detail-card__price-label">Starting from</span>
+                    <span class="trip-detail-card__price-val" style="font-size:1rem">Price on Request</span>
+                  </div>
+                  <a href="/ice-climbing-courses" class="btn btn--primary">View Course →</a>
+                </div>
+              </div>
+            </article>
           </div><!-- /.cs__track -->
         </div>
 
@@ -286,7 +353,7 @@
       </div><!-- /.cs__wrapper -->
 
       <div style="text-align:center;margin-top:48px">
-        <a href="/skiing-courses" class="btn btn--ghost">Explore Courses →</a>
+        <a href="/courses" class="btn btn--ghost">Explore Courses →</a>
       </div>
     </div>
   </section>
@@ -486,7 +553,7 @@
     <div class="container footer__inner">
       <div class="footer__brand">
         <a href="/" class="footer__logo-link">
-          <img src="logo.png" alt="Fradpaix" class="footer__logo-img" />
+          <img src="logo.png" alt="Fradpaix" class="footer__logo-img" loading="lazy" />
         </a>
         <p>Small groups. Wild places.<br>Real adventures.</p>
         <div class="footer__social">

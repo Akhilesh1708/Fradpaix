@@ -1,7 +1,7 @@
 /* ============================================================
    FRADPAIX ADMIN — gallery.js
    Upload multiple images, captions, categories, delete, replace.
-   Uploads: Supabase Storage bucket "site-images" (public bucket,
+   Uploads: Supabase Storage bucket "fradpaix-images" (public bucket,
    but writes restricted to authenticated admins by storage policy).
    ============================================================ */
 
@@ -163,7 +163,7 @@
         var res = await state.client.from('gallery').delete().eq('id', row.id);
         if (res.error) { Toast.err(res.error.message); return; }
         // Also try removing the storage file
-        var m = /\/site-images\/(.+)$/.exec(row.image_url || '');
+        var m = /\/fradpaix-images\/(.+)$/.exec(row.image_url || '');
         if (m) ImageUpload.remove(decodeURIComponent(m[1]));
         Toast.ok('Image deleted.');
         await load();

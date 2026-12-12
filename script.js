@@ -811,7 +811,7 @@ document.querySelectorAll('.nav__links > li > a').forEach(a => {
 
 // Highlight parent dropdown toggle when on a submenu page
 (function highlightParentNav() {
-  var coursePages = ['skiing-courses', 'snowboarding-courses', 'ice-climbing-courses'];
+  var coursePages = ['courses', 'skiing-courses', 'snowboarding-courses', 'ice-climbing-courses'];
   var trekPages   = ['chanderkhani','ghepan-lake','hampta-pass','beas-kund',
                      'bhrigu-lake','patalsu-peak','miyar-valley','bara-bhangal','parang-la'];
   var expPages    = ['mt-manirang','mt-yunam','HanumanTibbaExpedition',
@@ -1224,6 +1224,8 @@ window.saveEnquiryToDb = async function (payload) {
 // MOBILE NAV — dropdown tap-to-open
 // On small screens, tapping a dropdown toggle
 // opens/closes the submenu instead of hover.
+// Two-tap pattern: first tap opens submenu,
+// second tap follows the href link.
 // =========================================
 (function initMobileDropdowns() {
   function isMobile() { return window.innerWidth <= 768; }
@@ -1235,8 +1237,16 @@ window.saveEnquiryToDb = async function (payload) {
     toggle.addEventListener('click', function(e) {
       if (!isMobile()) return; // desktop uses CSS hover
 
-      // If the toggle has a real href and user didn't tap to open, let first tap open
       var isOpen = dropdown.classList.contains('mobile-open');
+      var href = toggle.getAttribute('href');
+      var hasRealHref = href && href !== '#' && href !== '';
+
+      if (isOpen && hasRealHref) {
+        // Second tap on an already-open dropdown with a real href: navigate
+        dropdown.classList.remove('mobile-open');
+        // Allow default navigation
+        return;
+      }
 
       // Close all other open dropdowns
       document.querySelectorAll('.nav__dropdown.mobile-open').forEach(function(d) {
@@ -1246,7 +1256,7 @@ window.saveEnquiryToDb = async function (payload) {
       if (isOpen) {
         dropdown.classList.remove('mobile-open');
       } else {
-        e.preventDefault(); // prevent navigation on first tap — opens submenu
+        e.preventDefault(); // first tap: open submenu, don't navigate
         dropdown.classList.add('mobile-open');
       }
     });
