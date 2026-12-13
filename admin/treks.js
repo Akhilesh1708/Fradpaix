@@ -361,20 +361,26 @@
         err.style.display = 'block';
         return;
       }
-      // If main image was replaced, remove the old storage file
-      if (isEdit && uploadedPath && row.main_image && row.main_image.indexOf('fradpaix-images') === -1) {
-        ImageUpload.remove(uploadedPath); // new file already stored; nothing to do
+      // If main image was replaced, delete the OLD storage file (not the new one).
+      // The condition was previously inverted — fixed: only remove when URL IS from fradpaix-images.
+      if (isEdit && uploadedPath && row.main_image && row.main_image.indexOf('fradpaix-images') !== -1) {
+        // Extract the storage path from the old URL and remove it
+        var oldMatch = /\/object\/public\/fradpaix-images\/(.+)$/.exec(row.main_image);
+        if (oldMatch) ImageUpload.remove(decodeURIComponent(oldMatch[1]));
       }
       modal.close();
       Toast.ok(isEdit ? CFG.label + ' updated.' : CFG.label + ' created.');
-      // Bust the hero image cache and trips list cache for this slug so the
-      // public detail page and listing card both reflect the new image on next load.
+      // Bust ALL relevant caches so the public site reflects changes immediately on next load.
       var savedSlug = payload.slug || (isEdit ? row.slug : null);
       if (savedSlug) {
+        // Per-page hero image cache (fradpaix-hero.js)
         try { localStorage.removeItem('fradpaix-hero-' + savedSlug + '-v1'); } catch (e) {}
       }
+      // Global trips / courses list caches (fradpaix-data.js)
       try { localStorage.removeItem('fradpaix-trips-cache-v1'); } catch (e) {}
       try { localStorage.removeItem('fradpaix-courses-cache-v1'); } catch (e) {}
+      // Settings cache (in case settings page was open)
+      try { localStorage.removeItem('fradpaix-settings-v1'); } catch (e) {}
       await load();
     });
 

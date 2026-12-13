@@ -25,7 +25,7 @@
 (function () {
   'use strict';
 
-  var TTL = 10 * 60 * 1000; // 10 minutes
+  var TTL = 2 * 60 * 1000; // 2 minutes — short TTL ensures replaced images propagate quickly
 
   /* ---- Find the hero background element ---- */
   var heroBg = document.querySelector('.page-hero__bg');
@@ -143,12 +143,14 @@
     try { localStorage.removeItem('fradpaix-courses-cache-v1'); } catch (e) {}
   }
 
-  /* ---- Main: cache-first, then background fetch ---- */
+  /* ---- Main: apply cache instantly, always fetch fresh to stay in sync ---- */
   var cached = readCache();
   if (cached) {
-    applyImage(cached); // instant — no flicker
+    applyImage(cached); // instant render — no flicker on page load
   }
-  // Always fetch fresh to stay in sync with admin updates
+  // Always fetch fresh from Supabase; when the result arrives, apply it
+  // and update the cache. This ensures a replaced image is visible on the
+  // very next page load without waiting for the TTL to expire.
   fetchImage();
 
 })();

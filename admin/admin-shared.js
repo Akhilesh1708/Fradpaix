@@ -250,7 +250,7 @@ var ImageUpload = (function () {
     var path = (folder ? folder + '/' : '') + uid + '.' + ext;
 
     var up = await client.storage.from(BUCKET).upload(path, file, {
-      contentType: file.type, upsert: false, cacheControl: '3600'
+      contentType: file.type, upsert: false, cacheControl: '86400'
     });
     if (up.error) {
       // Translate common Supabase storage error codes into plain messages

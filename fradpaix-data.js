@@ -20,7 +20,7 @@
   'use strict';
 
   var CACHE_KEY = 'fradpaix-trips-cache-v1';
-  var CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+  var CACHE_TTL = 2 * 60 * 1000; // 2 minutes — short TTL ensures admin changes propagate quickly
 
   function rowToTrip(row, type) {
     return {
@@ -119,20 +119,12 @@
   applyIfValid(readCache());
 
   // ---- Hero cache buster ----
-  // When a fresh DB fetch returns a main_image that differs from what
-  // fradpaix-hero.js cached for a given slug, clear that hero cache so
-  // the detail page shows the new image on the next visit.
-  function bustHeroCacheIfChanged(slug, freshUrl) {
-    if (!slug || !freshUrl) return;
-    var key = 'fradpaix-hero-' + slug + '-v1';
-    try {
-      var raw = localStorage.getItem(key);
-      if (!raw) return; // nothing cached yet — no need to bust
-      var obj = JSON.parse(raw);
-      if (obj.url !== freshUrl) {
-        localStorage.removeItem(key);
-      }
-    } catch (e) { /* ignore */ }
+  // After every background refresh, clear the per-slug hero cache so that
+  // any image replacement made in the admin is immediately reflected on the
+  // next public page load (the hero will re-fetch the new URL from DB).
+  function bustHeroCacheForSlug(slug) {
+    if (!slug) return;
+    try { localStorage.removeItem('fradpaix-hero-' + slug + '-v1'); } catch (e) {}
   }
 
   // ---- 2. Background refresh (also warms cache on first visit) ----
@@ -153,15 +145,15 @@
       var trips = (pk.data || []).map(function (r) { return rowToTrip(r, 'trek'); })
         .concat((ex.data || []).map(function (r) { return rowToTrip(r, 'expedition'); }));
       if (trips.length) writeCache(trips);
-      // Bust stale hero caches for any trip whose image changed
+      // Bust stale hero caches so detail pages always load the latest image
       (pk.data || []).concat(ex.data || []).forEach(function (row) {
-        if (row.slug && row.main_image) bustHeroCacheIfChanged(row.slug, row.main_image);
+        if (row.slug) bustHeroCacheForSlug(row.slug);
       });
       var courses = (cs.data || []).map(rowToCourse);
       if (courses.length) writeCourseCache(courses);
       // Bust stale hero caches for courses
       (cs.data || []).forEach(function (row) {
-        if (row.slug && row.main_image) bustHeroCacheIfChanged(row.slug, row.main_image);
+        if (row.slug) bustHeroCacheForSlug(row.slug);
       });
     }).catch(function (err) {
       console.warn('[fradpaix-data] background refresh failed (static data in use)', err);

@@ -113,7 +113,7 @@ body {
     padding: 14px 0;
     font-size: 1rem !important;
     font-weight: 600;
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: #35C5C5 !important;
     width: 100%;
   }
 
@@ -142,7 +142,7 @@ body {
     padding: 14px 0 !important;
     font-size: 1rem !important;
     font-weight: 600 !important;
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: #35C5C5 !important;
     width: 100% !important;
     cursor: pointer;
   }
@@ -151,6 +151,14 @@ body {
   .nav__dropdown.mobile-open .nav__drop-toggle svg {
     transform: rotate(180deg) !important;
   }
+
+  /* Per-category colours — mobile */
+  .nav__link--trekking,
+  .nav__link--trekking svg path { color: #28B96B !important; stroke: #28B96B !important; }
+  .nav__link--expedition,
+  .nav__link--expedition svg path { color: #35C5C5 !important; stroke: #35C5C5 !important; }
+  .nav__link--courses,
+  .nav__link--courses svg path { color: #35C5C5 !important; stroke: #35C5C5 !important; }
 
   /* ---- Submenu: hidden by default, shown when .mobile-open ---- */
   .nav__submenu {
@@ -1071,7 +1079,7 @@ body {
     padding: 14px 0 !important;
     font-size: 1rem !important;
     font-weight: 600 !important;
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: #35C5C5 !important;
     width: 100% !important;
   }
 
@@ -1132,7 +1140,7 @@ body {
     padding: 0 !important;
     font-size: 0.85rem !important;
     font-weight: 500 !important;
-    color: rgba(255,255,255,0.75) !important;
+    color: #35C5C5 !important;
     width: auto !important;
   }
 
@@ -1145,6 +1153,14 @@ body {
     padding: 8px 20px !important;
     color: var(--clr-accent) !important;
   }
+
+  /* Per-category colours — desktop */
+  .nav__link--trekking,
+  .nav__link--trekking svg path { color: #28B96B !important; stroke: #28B96B !important; }
+  .nav__link--expedition,
+  .nav__link--expedition svg path { color: #35C5C5 !important; stroke: #35C5C5 !important; }
+  .nav__link--courses,
+  .nav__link--courses svg path { color: #35C5C5 !important; stroke: #35C5C5 !important; }
 
   /* Desktop submenu: opacity/visibility controlled by hover */
   .nav__dropdown .nav__submenu {
