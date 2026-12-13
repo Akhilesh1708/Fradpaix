@@ -209,12 +209,14 @@ button { cursor: pointer; border: none; background: none; }
   top: 0; left: 0; right: 0;
   z-index: 100;
   height: var(--nav-h);
+  background: #0b0f14;
+  border-bottom: 1px solid rgba(46,232,181,0.12);
   transition: background var(--transition), box-shadow var(--transition);
 }
 .site-header.scrolled {
-  background: rgba(13,13,13,0.95);
+  background: #0b0f14;
   backdrop-filter: blur(12px);
-  box-shadow: 0 1px 0 var(--clr-border);
+  box-shadow: 0 1px 0 rgba(46,232,181,0.12);
 }
 
 .nav {
@@ -241,19 +243,19 @@ button { cursor: pointer; border: none; background: none; }
   font-size: 0.85rem;
   font-weight: 500;
   letter-spacing: 0.05em;
-  color: rgba(255,255,255,0.75);
+  color: #2ee8b5;
   transition: color var(--transition);
 }
-.nav__links a:hover { color: var(--clr-white); }
+.nav__links a:hover { color: #ffffff; }
 
 .nav__link--trekking,
-.nav__link--trekking svg path { color: #25D366 !important; stroke: #25D366; }
+.nav__link--trekking svg path { color: #2ee8b5 !important; stroke: #2ee8b5; }
 
 .nav__link--expedition,
-.nav__link--expedition svg path { color: #2bcfce !important; stroke: #2bcfce; }
+.nav__link--expedition svg path { color: #2ee8b5 !important; stroke: #2ee8b5; }
 
 .nav__link--courses,
-.nav__link--courses svg path { color: #c9a96e !important; stroke: #c9a96e; }
+.nav__link--courses svg path { color: #2ee8b5 !important; stroke: #2ee8b5; }
 
 .nav__cta {
   padding: 8px 20px;
@@ -913,7 +915,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 @media (max-width: 768px) {
-  .nav__links { display: none; flex-direction: column; gap: 0; position: fixed; top: var(--nav-h); left: 0; right: 0; background: rgba(13,13,13,0.98); backdrop-filter: blur(16px); padding: 20px 24px 32px; border-bottom: 1px solid var(--clr-border); }
+  .nav__links { display: none; flex-direction: column; gap: 0; position: fixed; top: var(--nav-h); left: 0; right: 0; background: #0b0f14; backdrop-filter: blur(16px); padding: 20px 24px 32px; border-bottom: 1px solid rgba(46,232,181,0.12); }
   .nav__links.open { display: flex; }
   .nav__links li { padding: 12px 0; border-bottom: 1px solid var(--clr-border); }
   .nav__links a { font-size: 1rem; }

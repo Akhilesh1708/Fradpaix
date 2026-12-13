@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>Ice Climbing Courses — Fradpaix</title>
+  <title>Ice Climbing Course — Fradpaix Adventures</title>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="pages.css" />
+  <link rel="stylesheet" href="trek.css" />
+  <link rel="stylesheet" href="mobile-fixes.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&display=swap" rel="stylesheet" />
@@ -81,9 +82,7 @@
         </li>
         <li class="nav__dropdown">
           <a href="#" class="nav__drop-toggle">Resources <svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 3.5L5 6.5L8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
-          <div class="nav__submenu">
-            <div class="nav__submenu-empty">Coming soon</div>
-          </div>
+          <div class="nav__submenu"><div class="nav__submenu-empty">Coming soon</div></div>
         </li>
         <li><a href="/about">About</a></li>
         <li><a href="/gallery">Gallery</a></li>
@@ -96,96 +95,407 @@
   </header>
 
   <!-- PAGE HERO -->
-  <section class="page-hero" data-trip-slug="ice-climbing-courses">
-    <div class="page-hero__bg" style="background-image:url('image7.jpg')"></div>
+  <section class="page-hero page-hero--tall">
+    <div class="page-hero__bg" style="background-image:url('image1.jpg')"></div>
     <div class="page-hero__overlay"></div>
     <div class="page-hero__content container">
-      <div class="breadcrumb"><a href="/">Home</a><span>/</span><span>Ice Climbing Courses</span></div>
-      <span class="page-hero__eyebrow">Manali · Frozen Waterfalls · Winter</span>
-      <h1 class="page-hero__title">Ice Climbing Courses</h1>
-      <p class="page-hero__sub">Technical ice climbing training on frozen waterfalls — ice tool technique, screw placement, anchor systems and multi-pitch progression for serious alpinists.</p>
+      <div class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/courses">Courses</a><span>/</span><span>Ice Climbing Course</span></div>
+      <span class="page-hero__eyebrow">Keylong · Lahaul · Himachal Pradesh</span>
+      <h1 class="page-hero__title">Ice Climbing Course</h1>
+      <p class="page-hero__sub">Go where you feel most alive. Push your limits on frozen Himalayan waterfalls — face the cold, conquer fear, and rise with the pride of your own achievement.</p>
+      <div class="trek-hero-badges">
+        <span class="trek-badge">Keylong, Lahaul</span>
+        <span class="trek-badge">7 Days</span>
+        <span class="trek-badge">Frozen Waterfalls</span>
+        <span class="trek-badge trek-badge--easy">BEGINNER – ADVANCED</span>
+      </div>
     </div>
   </section>
 
-  <!-- COURSE DETAILS -->
-  <section class="section">
-    <div class="container">
-      <div class="section-header">
-        <span class="section-eyebrow">Winter · Ice Courses</span>
-        <h2 class="section-title">Master The Vertical Ice</h2>
-      </div>
-      <div class="trek-overview-grid">
-        <div class="trek-info-card"><span class="trek-info-card__label">LOCATION</span><span class="trek-info-card__value">Frozen falls around Manali</span></div>
-        <div class="trek-info-card"><span class="trek-info-card__label">SEASON</span><span class="trek-info-card__value">December – February</span></div>
-        <div class="trek-info-card"><span class="trek-info-card__label">LEVELS</span><span class="trek-info-card__value">Experienced climbers</span></div>
-        <div class="trek-info-card"><span class="trek-info-card__label">PRICE</span><span class="trek-info-card__value">Price on Request</span></div>
-      </div>
+  <!-- QUICK STATS BAR -->
+  <div class="trek-stats-bar">
+    <div class="container trek-stats-bar__inner">
+      <div class="trek-qstat"><span class="trek-qstat__label">Location</span><span class="trek-qstat__val">Keylong, Lahaul, HP</span></div>
+      <div class="trek-qstat"><span class="trek-qstat__label">Duration</span><span class="trek-qstat__val">7 Days</span></div>
+      <div class="trek-qstat"><span class="trek-qstat__label">From Manali</span><span class="trek-qstat__val">114 km · ~3.5 hrs</span></div>
+      <div class="trek-qstat"><span class="trek-qstat__label">Level</span><span class="trek-qstat__val" style="color:#c9a96e">Beginner – Advanced</span></div>
+      <div class="trek-qstat"><span class="trek-qstat__label">Instructor Ratio</span><span class="trek-qstat__val">1 : 3</span></div>
+      <div class="trek-qstat"><span class="trek-qstat__label">Price</span><span class="trek-qstat__val">On Request</span></div>
+    </div>
+  </div>
 
-      <div style="max-width:760px;margin:40px auto 0">
-        <p style="color:var(--clr-muted);margin-bottom:18px">Our ice climbing courses run on real frozen waterfalls near Manali. You will learn modern ice tool technique, screw placement and anchor systems on top ropes, then progress to multi-pitch routes under the direct supervision of certified alpinists.</p>
-        <p style="color:var(--clr-muted);margin-bottom:18px"><strong style="color:var(--clr-text)">What you'll learn:</strong></p>
-        <ul class="trek-list">
-          <li>Ice tool and crampon technique on vertical ice</li>
-          <li>Ice screw placement and V-thread anchors (Abalakov)</li>
-          <li>Top-rope systems, belaying and rope management</li>
-          <li>Multi-pitch progression and descent techniques</li>
-          <li>Cold-weather risk management and avalanche terrain awareness</li>
+  <!-- TAB NAVIGATION -->
+  <nav class="trek-tabs">
+    <div class="container trek-tabs__inner">
+      <a href="#overview"  class="trek-tab active" data-panel="overview">Overview</a>
+      <a href="#itinerary" class="trek-tab" data-panel="itinerary">Itinerary</a>
+      <a href="#gear"      class="trek-tab" data-panel="gear">Things to Carry</a>
+      <a href="#includes"  class="trek-tab" data-panel="includes">Includes / Excludes</a>
+      <a href="#terms"     class="trek-tab" data-panel="terms">Terms &amp; Cancellation</a>
+    </div>
+  </nav>
+
+  <div class="trek-body container">
+    <main>
+
+      <!-- OVERVIEW PANEL -->
+      <div class="trek-panel active" data-panel="overview">
+        <div class="trek-overview-grid">
+          <div class="trek-info-card"><span class="trek-info-card__label">LOCATION</span><span class="trek-info-card__value">Keylong, Lahaul, HP</span></div>
+          <div class="trek-info-card"><span class="trek-info-card__label">DURATION</span><span class="trek-info-card__value">7 Days</span></div>
+          <div class="trek-info-card"><span class="trek-info-card__label">DISTANCE FROM MANALI</span><span class="trek-info-card__value">114 km · ~3 hr 30 min</span></div>
+          <div class="trek-info-card"><span class="trek-info-card__label">LEVEL</span><span class="trek-info-card__value" style="color:#c9a96e">Beginner – Advanced</span></div>
+          <div class="trek-info-card"><span class="trek-info-card__label">INSTRUCTOR RATIO</span><span class="trek-info-card__value">1 instructor : 3 participants</span></div>
+          <div class="trek-info-card"><span class="trek-info-card__label">ACCOMMODATION</span><span class="trek-info-card__value">Hotel / Homestay, Keylong</span></div>
+        </div>
+
+        <h2 class="trek-section-title">About the Course</h2>
+        <p style="color:var(--clr-muted);font-size:0.95rem;line-height:1.85;margin-bottom:14px">Push your limits with Fradpaix's Ice Climbing Course — an adventure designed to level up your outdoor journey. Set against the dramatic frozen waterfalls of Keylong in the Lahaul Valley, this 7-day course takes you from your first steps on crampons to multi-pitch climbing on vertical ice.</p>
+        <p style="color:var(--clr-muted);font-size:0.95rem;line-height:1.85;margin-bottom:14px">Ice climbing is one of the most rewarding disciplines in alpinism. The cold sharpens your focus, the ice demands precision, and each meter you climb teaches you something new about your own capability. Whether you are brand new to climbing or already a trekker looking to step into technical mountaineering, this course gives you the skills, the safety knowledge, and the confidence to do it right.</p>
+
+        <div class="trek-highlight-box"><span>🧊</span><div><strong>Ready With Frady!</strong>
+          <p>"It's time to push your limits and conquer your fear." Join Fradpaix Adventures on the frozen walls of Keylong — small groups, certified instructors, full equipment provided, and an experience that will stay with you for life.</p>
+        </div></div>
+
+        <h2 class="trek-section-title" style="margin-top:40px">Short Itinerary</h2>
+        <div class="trek-acc-meta" style="margin-bottom:12px;font-size:0.88rem;color:var(--clr-muted)">7-day snapshot — see the Itinerary tab for full details</div>
+        <ul class="trek-list" style="margin-bottom:0">
+          <li><strong>Day 01:</strong> Manali (Volvo bus stand) → Keylong · Orientation &amp; gear familiarisation</li>
+          <li><strong>Day 02:</strong> Basic ice climbing techniques · Crampons on ice · Short frozen waterfalls</li>
+          <li><strong>Day 03:</strong> Rope skills and belaying · Top-rope climbing · Ice screw introduction</li>
+          <li><strong>Day 04:</strong> Anchoring &amp; belaying · Ice screw placements · Traversing vertical wall</li>
+          <li><strong>Day 05:</strong> Lead climbing · Advanced belaying · V-thread anchors</li>
+          <li><strong>Day 06:</strong> Intermediate ice climbing · Multi-pitch climbing</li>
+          <li><strong>Day 07:</strong> Keylong → Manali (return journey)</li>
         </ul>
-        <p style="color:var(--clr-muted);margin-bottom:24px">All courses include technical equipment (ice tools, crampons, harness, helmet, screws, ropes), instructor fees and site transport. Prior belaying experience required. Accommodation packages available on request.</p>
-        <a href="/booking?trek=Ice%20Climbing%20Course" class="btn btn--primary">Enquire About Ice Climbing</a>
       </div>
-    </div>
-  </section>
 
-  <!-- ENQUIRY STRIP + FOOTER (rendered by script.js pattern) -->
-  <section class="enquiry-strip">
-    <div class="container enquiry-strip__inner">
-      <div>
-        <h2 class="enquiry-strip__heading">Have a Question?<br><span>Let's Plan Together.</span></h2>
-        <p class="enquiry-strip__sub">Drop us a quick message and our guides will get back to you within 24 hours.</p>
-        <div class="enquiry-strip__contacts">
-          <div class="enquiry-strip__contact">+91-8580475396 / +91-9211737850</div>
-          <div class="enquiry-strip__contact">fradpaix@gmail.com</div>
+      <!-- ITINERARY PANEL -->
+      <div class="trek-panel" data-panel="itinerary">
+        <h2 class="trek-section-title">7-Day Detailed Itinerary</h2>
+        <div class="trek-accordion">
+
+          <div class="trek-acc-item">
+            <button class="trek-acc-btn">
+              <span class="trek-acc-day">DAY 01</span>
+              <div class="trek-acc-info">
+                <h3 class="trek-acc-title">Manali → Keylong · Orientation &amp; Gear Familiarisation</h3>
+                <div class="trek-acc-meta"><span>114 km · ~3 hr 30 min drive</span><span>Manali Volvo stand → Keylong</span></div>
+              </div>
+              <div class="trek-acc-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </button>
+            <div class="trek-acc-body"><div class="trek-acc-content">
+              <p>Pick-up from the Volvo bus stand in Manali. The drive to Keylong covers 114 km through the dramatic Lahaul Valley, following the Beas and Chandra rivers — a journey that is itself a preview of the landscape you will be climbing in.</p>
+              <p style="margin-top:10px">On arrival in Keylong, check in to your hotel or homestay. After lunch, the afternoon is a full orientation session: briefing on the course structure, introduction to all ice climbing gear — crampons, ice axes, helmets, harnesses, and ropes — and hands-on gear fitting. The session also covers safety protocols, emergency procedures, and foundational knot practice. Crampon adjustments are done individually to ensure a correct fit before the first day on ice.</p>
+              <div class="trek-acc-tip">Bring: Government-issued photo ID · Personal medicines · Warm layers for the evening</div>
+            </div></div>
+          </div>
+
+          <div class="trek-acc-item">
+            <button class="trek-acc-btn">
+              <span class="trek-acc-day">DAY 02</span>
+              <div class="trek-acc-info">
+                <h3 class="trek-acc-title">Basic Ice Climbing Techniques</h3>
+                <div class="trek-acc-meta"><span>Full training day · Frozen waterfall — beginner section</span></div>
+              </div>
+              <div class="trek-acc-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </button>
+            <div class="trek-acc-body"><div class="trek-acc-content">
+              <p>Your first day on ice. The morning begins with practicing crampon walking on flat ice — developing the specific footwork and gait needed to move safely on frozen surfaces. Your instructor will coach your posture, weight distribution over your feet, and the correct angle for front-pointing.</p>
+              <p style="margin-top:10px">From flat ice you move to ice axe placements: how to swing, how to test a placement, and how to use the axe for balance and progress. Body positioning — keeping your hips away from the wall, trusting your front points — is drilled throughout the day.</p>
+              <p style="margin-top:10px">The afternoon puts everything together on short frozen waterfalls, climbing under the direct supervision of your instructor. Evening: group debrief and open discussion about the day's learnings.</p>
+              <div class="trek-acc-tip">Focus: French technique (flat-foot) · Front-pointing · Ice axe swing and placement · Body position on ice</div>
+            </div></div>
+          </div>
+
+          <div class="trek-acc-item">
+            <button class="trek-acc-btn">
+              <span class="trek-acc-day">DAY 03</span>
+              <div class="trek-acc-info">
+                <h3 class="trek-acc-title">Rope Skills &amp; Belaying · Ice Screw Introduction</h3>
+                <div class="trek-acc-meta"><span>Full training day · Beginner routes · Theory session evening</span></div>
+              </div>
+              <div class="trek-acc-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </button>
+            <div class="trek-acc-body"><div class="trek-acc-content">
+              <p>Day 3 introduces the safety system that makes real ice climbing possible. Morning session covers rope management — coiling, flaking, handling a live rope on ice — belaying techniques using a GriGri and Reverso, and building reliable anchors on ice using ice screws and slings.</p>
+              <p style="margin-top:10px">The afternoon moves straight into top-rope climbing practice on beginner routes. You will climb with a rope above you, allowing you to focus on technique without the consequence of a full fall. Each participant takes turns as climber and belayer, building competence on both ends of the system.</p>
+              <p style="margin-top:10px">Evening: a theory session on cold-weather survival — layering systems, recognising and responding to hypothermia and frostbite, and managing energy in a cold environment.</p>
+              <div class="trek-acc-tip">Focus: Rope management · GriGri &amp; Reverso belay · Ice screw placement basics · Top-rope climbing</div>
+            </div></div>
+          </div>
+
+          <div class="trek-acc-item">
+            <button class="trek-acc-btn">
+              <span class="trek-acc-day">DAY 04</span>
+              <div class="trek-acc-info">
+                <h3 class="trek-acc-title">Anchoring &amp; Belaying · Traversing Vertical Wall</h3>
+                <div class="trek-acc-meta"><span>Full training day · Intermediate section</span></div>
+              </div>
+              <div class="trek-acc-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </button>
+            <div class="trek-acc-body"><div class="trek-acc-content">
+              <p>Day 4 deepens your rope and anchor system knowledge. The morning focuses on building multi-point anchors on ice using ice screws, equalising them correctly, and understanding the forces involved. You will also practice placing screws while hanging on the wall — a critical real-world skill.</p>
+              <p style="margin-top:10px">The afternoon session introduces traversing on a vertical ice wall — moving horizontally rather than straight up. Traversing builds ice axe precision, crampon confidence, and body awareness on steep terrain. It is a fundamental skill for navigating real mountain ice faces.</p>
+              <div class="trek-acc-tip">Focus: Multi-point ice anchor building · Placing screws while climbing · Horizontal traversing on vertical ice</div>
+            </div></div>
+          </div>
+
+          <div class="trek-acc-item">
+            <button class="trek-acc-btn">
+              <span class="trek-acc-day">DAY 05</span>
+              <div class="trek-acc-info">
+                <h3 class="trek-acc-title">Lead Climbing · V-Thread Anchors</h3>
+                <div class="trek-acc-meta"><span>Full training day · Intermediate to advanced section</span></div>
+              </div>
+              <div class="trek-acc-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </button>
+            <div class="trek-acc-body"><div class="trek-acc-content">
+              <p>The step from top-rope to lead climbing is one of the most significant milestones in any climber's journey. On Day 5, your instructor introduces lead climbing on ice — placing your own protection as you ascend, managing rope drag, and committing to upward movement with the rope below you.</p>
+              <p style="margin-top:10px">The session also introduces the V-thread (Abalakov thread) anchor — a technique where two intersecting holes drilled in the ice create a bomber rappel anchor using only a sling and no gear left behind. This is an essential skill for any serious ice climber or alpinist. Participants practice drilling threads and rigging them for a safe descent.</p>
+              <div class="trek-acc-tip">Focus: Lead climbing on ice · Placing running protection · V-thread anchor construction · Rappelling from ice</div>
+            </div></div>
+          </div>
+
+          <div class="trek-acc-item">
+            <button class="trek-acc-btn">
+              <span class="trek-acc-day">DAY 06</span>
+              <div class="trek-acc-info">
+                <h3 class="trek-acc-title">Intermediate Ice Climbing · Multi-Pitch</h3>
+                <div class="trek-acc-meta"><span>Full training day · Multi-pitch waterfall</span></div>
+              </div>
+              <div class="trek-acc-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </button>
+            <div class="trek-acc-body"><div class="trek-acc-content">
+              <p>The final training day brings everything together on a multi-pitch ice climb. Multi-pitch means the route is longer than a single rope length, requiring participants to belay from an intermediate anchor on the wall, bring up their partner, and continue to the next section — just as it is done in real alpine climbing.</p>
+              <p style="margin-top:10px">This day tests communication, efficiency, anchor-building under fatigue, and the mental focus required to commit to long, sustained ice climbing. Your instructors will be present throughout but increasingly allow participants to manage their own systems, building genuine independence and confidence.</p>
+              <div class="trek-acc-tip">Focus: Multi-pitch lead climbing · Mid-route anchor building · Partner communication · Self-reliance on the wall</div>
+            </div></div>
+          </div>
+
+          <div class="trek-acc-item">
+            <button class="trek-acc-btn">
+              <span class="trek-acc-day">DAY 07</span>
+              <div class="trek-acc-info">
+                <h3 class="trek-acc-title">Keylong → Manali · Return Journey</h3>
+                <div class="trek-acc-meta"><span>114 km · ~3 hr 30 min drive</span><span>Keylong → Manali Volvo stand</span></div>
+              </div>
+              <div class="trek-acc-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9l6 6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </button>
+            <div class="trek-acc-body"><div class="trek-acc-content">
+              <p>After breakfast and check-out, the team departs from Keylong for the return drive to Manali (114 km, approximately 3 hr 30 min). Course certificates are shared digitally. Drop-off is at the Manali Volvo bus stand, from where you continue to your onward destination.</p>
+              <p style="margin-top:10px">You leave Keylong with new technical skills, a certificate from Fradpaix Adventures, and the memory of standing on a frozen Himalayan waterfall — something most people never get to experience.</p>
+              <div class="trek-acc-tip">Drop-off: Manali Volvo bus stand · Certificate of completion awarded</div>
+            </div></div>
+          </div>
+
         </div>
       </div>
-      <form class="enq-form" novalidate>
-        <div class="enq-form__grid">
-          <div class="enq-form__group">
-            <label for="enq-name">Name *</label>
-            <input type="text" id="enq-name" name="enq-name" placeholder="Your name" required>
+
+      <!-- GEAR / THINGS TO CARRY PANEL -->
+      <div class="trek-panel" data-panel="gear">
+        <h2 class="trek-section-title">Things to Carry</h2>
+        <div class="trek-gear-grid">
+          <div class="trek-gear-box">
+            <h4>CLOTHING — LAYERING SYSTEM</h4>
+            <ul class="trek-list">
+              <li>Thermal body warmer — upper &amp; lower (base layer)</li>
+              <li>Warm fleece (mid layer)</li>
+              <li>Down jacket (insulation layer)</li>
+              <li>Hard-shell jacket — Gore-Tex or waterproof (outer layer)</li>
+              <li>Waterproof pants</li>
+              <li>Undergarments / innerwear — quick-dry material</li>
+              <li>Rainwear / poncho — jacket &amp; pants</li>
+              <li>Woolen cap</li>
+            </ul>
           </div>
-          <div class="enq-form__group">
-            <label for="enq-phone">Phone / WhatsApp *</label>
-            <input type="tel" id="enq-phone" name="enq-phone" placeholder="+91-XXXXXXXXXX" required>
+          <div class="trek-gear-box">
+            <h4>FOOTWEAR &amp; HANDWEAR</h4>
+            <ul class="trek-list">
+              <li>Pair of waterproof / snow-warm gloves</li>
+              <li>Thick woolen socks — 1 pair for every 2 days</li>
+              <li>Insulated waterproof boots (climbing boots provided)</li>
+            </ul>
           </div>
-          <div class="enq-form__group">
-            <label for="enq-email">Email</label>
-            <input type="email" id="enq-email" name="enq-email" placeholder="you@example.com">
+          <div class="trek-gear-box">
+            <h4>GEAR &amp; ACCESSORIES</h4>
+            <ul class="trek-list">
+              <li>Day pack — recommended for training days</li>
+              <li>Head torch / flashlight with spare batteries</li>
+              <li>Lunch box</li>
+              <li>Polarized sunglasses</li>
+              <li>Sunscreen with high SPF</li>
+              <li>Water bottle (insulated preferred)</li>
+              <li>Portable phone charger</li>
+            </ul>
           </div>
-          <div class="enq-form__group">
-            <label for="enq-location">Location</label>
-            <input type="text" id="enq-location" name="enq-location" placeholder="City, Country">
-          </div>
-          <div class="enq-form__group enq-form__group--full">
-            <label for="enq-trip">Course of Interest</label>
-            <select id="enq-trip" name="enq-trip">
-              <option>Ice Climbing — Introduction</option>
-              <option>Ice Climbing — Intermediate</option>
-              <option>Ice Climbing — Multi-pitch Advanced</option>
-              <option>Other / Custom</option>
-            </select>
-          </div>
-          <div class="enq-form__group enq-form__group--full">
-            <label for="enq-message">Message</label>
-            <textarea id="enq-message" name="enq-message" placeholder="Tell us about your plans, dates, group size..."></textarea>
+          <div class="trek-gear-box">
+            <h4>DOCUMENTS &amp; HEALTH</h4>
+            <ul class="trek-list">
+              <li>Personal medical certificate (mandatory)</li>
+              <li>Personal travel or adventure insurance (mandatory)</li>
+              <li>Government-issued photo ID (Aadhaar / Passport)</li>
+              <li>Personal medicines</li>
+              <li>Cash for personal expenses in Keylong</li>
+            </ul>
           </div>
         </div>
-        <button type="submit" class="enq-form__submit">Send Enquiry via WhatsApp</button>
-        <div class="enq-form__success">Your enquiry has been sent! We will reply within 24 hours.</div>
-      </form>
-    </div>
-  </section>
+        <div class="trek-highlight-box" style="margin-top:28px">
+          <span>🧊</span>
+          <div>
+            <strong>All technical climbing equipment is provided</strong>
+            <p>Helmet, ice axes, harness, crampons, boots, carabiners, descender, quickdraws, GriGri, ice screws, tape slings, Reverso, and ropes are all included in the course. First aid kit, oxygen cylinder, blood pressure monitor, and oximeter are on-site throughout the course.</p>
+          </div>
+        </div>
+      </div>
 
+      <!-- INCLUDES / EXCLUDES PANEL -->
+      <div class="trek-panel" data-panel="includes">
+        <h2 class="trek-section-title">What's Included</h2>
+        <ul class="trek-list">
+          <li>Accommodation — hotel / homestay in Keylong (double or triple sharing)</li>
+          <li>All meals — veg, non-veg &amp; egg — from Day 1 lunch through Day 7 breakfast</li>
+          <li>Snacks: morning tea/coffee &amp; biscuits · evening tea/coffee daily</li>
+          <li>Pack lunch during training days (pre-ordered with the team)</li>
+          <li>Expert instruction at a 1 : 3 instructor-to-participant ratio</li>
+          <li>All technical equipment: helmet, ice axes, harness, crampons, boots, carabiners, descender, quickdraws, GriGri, ice screws, tape slings, Reverso, ropes</li>
+          <li>First aid kit, oxygen cylinder, blood pressure monitor, and oximeter on-site</li>
+          <li>Transportation: Manali (Volvo bus stand) ↔ Keylong (both ways)</li>
+          <li>All necessary permits and entry fees (for Indian nationals)</li>
+        </ul>
+
+        <h2 class="trek-section-title" style="margin-top:36px">What's Not Included</h2>
+        <ul class="trek-list trek-list--excl">
+          <li>Personal insurance — mandatory; participants must arrange their own</li>
+          <li>Food during travel days (Day 1 transit to Keylong and Day 7 return to Manali)</li>
+          <li>Pack lunch during training days if ordered independently (pay directly)</li>
+          <li>Any personal expenses</li>
+          <li>Emergency evacuation or hospitalisation charges</li>
+          <li>Environment fee — approximately ₹500 per person (subject to change)</li>
+          <li>Anything not specifically mentioned under Inclusions</li>
+        </ul>
+      </div>
+
+      <!-- TERMS & CANCELLATION PANEL -->
+      <div class="trek-panel" data-panel="terms">
+        <h2 class="trek-section-title">Terms &amp; Conditions</h2>
+
+        <div class="trek-highlight-box" style="margin-bottom:28px">
+          <span>⚠️</span>
+          <div>
+            <strong>Please Read Before Booking</strong>
+            <p>Adventure activities like ice climbing and mountaineering in the Himalayan region carry an inherent risk to life and property. Weather can change in minutes, causing injury and in very rare cases death — which is beyond our control. Fradpaix Adventures does its best to reduce all risks, discomfort, and hazard within its ability. By booking, you agree to these terms and conditions.</p>
+          </div>
+        </div>
+
+        <div class="trek-gear-grid" style="margin-bottom:28px">
+          <div class="trek-gear-box">
+            <h4>AMENITIES</h4>
+            <ul class="trek-list">
+              <li>Our instructors make every effort to ensure your comfort</li>
+              <li>Amenities in the Himalayan region may differ from what you are used to at home or in city hotels</li>
+              <li>Weather directly impacts your journey — patience, enthusiasm, and willingness to adapt are essential</li>
+            </ul>
+          </div>
+          <div class="trek-gear-box">
+            <h4>PROGRAMME DATES</h4>
+            <ul class="trek-list">
+              <li>You are solely responsible for verifying the correct dates and times on your travel documents</li>
+              <li>Confirm your arrival time at the Manali pickup point in advance</li>
+            </ul>
+          </div>
+          <div class="trek-gear-box">
+            <h4>IN CASE OF EMERGENCY</h4>
+            <ul class="trek-list">
+              <li>We prioritise the safest and most secure climb at all times</li>
+              <li>If you fall ill or suffer an accident during the course, all hospital expenses, doctor fees, repatriation, evacuation, and related charges are your responsibility</li>
+              <li>Personal insurance covering adventure activities is therefore mandatory</li>
+            </ul>
+          </div>
+          <div class="trek-gear-box">
+            <h4>BOOKING AMOUNT</h4>
+            <ul class="trek-list">
+              <li>All bookings require a non-refundable deposit at the time of reservation</li>
+              <li>This deposit secures your spot and is non-refundable under any circumstances</li>
+              <li>Compensation in the form of credit towards a future trek or expedition will be offered where applicable</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2 class="trek-section-title">Cancellation Policy</h2>
+        <p style="color:var(--clr-muted);margin-bottom:24px">All cancellations must be submitted in writing via email to <a href="mailto:fradpaix@gmail.com" style="color:var(--clr-accent)">fradpaix@gmail.com</a> or through your original booking method.</p>
+        <div class="cancel-table">
+          <div class="cancel-row cancel-row--header"><span>Notice Period</span><span>Refund</span><span>Cancellation Charge</span></div>
+          <div class="cancel-row"><span>More than 60 days prior</span><span class="refund-good">Deposit only*</span><span>Booking amount retained</span></div>
+          <div class="cancel-row"><span>60 – 30 days prior</span><span class="refund-mid">50%</span><span>50%</span></div>
+          <div class="cancel-row"><span>30 – 20 days prior</span><span class="refund-low">75%</span><span>25%</span></div>
+          <div class="cancel-row"><span>20 days or less</span><span class="refund-none">0%</span><span>100%</span></div>
+        </div>
+        <p style="color:var(--clr-muted);font-size:0.85rem;margin-top:16px">* Booking amount (deposit) is non-refundable in all cases. If cancellation is made more than 60 days prior, the remaining balance (excluding the deposit) is refunded. Refunds are processed within 7–10 business days via the original payment method.</p>
+
+        <h2 class="trek-section-title" style="margin-top:36px">How to Book</h2>
+        <div class="trek-gear-grid">
+          <div class="trek-gear-box">
+            <h4>CONTACT US</h4>
+            <ul class="trek-list">
+              <li>Call / WhatsApp: <a href="tel:+918580475396" style="color:var(--clr-accent)">+91 8580475396</a></li>
+              <li>Call / WhatsApp: <a href="tel:+919211737850" style="color:var(--clr-accent)">+91 9211737850</a></li>
+              <li>Email: <a href="mailto:fradpaix@gmail.com" style="color:var(--clr-accent)">fradpaix@gmail.com</a></li>
+              <li>Website: <a href="https://www.fradpaix.com" style="color:var(--clr-accent)" target="_blank" rel="noopener">www.fradpaix.com</a></li>
+            </ul>
+          </div>
+          <div class="trek-gear-box">
+            <h4>PAYMENT</h4>
+            <ul class="trek-list">
+              <li>Scan QR code or pay via UPI (details shared on confirmation)</li>
+              <li>Non-refundable deposit required to confirm your booking</li>
+              <li>Balance payable before the course start date</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- STICKY SIDEBAR -->
+    <aside class="trek-sticky-sidebar">
+      <div class="trek-book-card">
+        <div class="trek-book-card__top">
+          <span class="trek-book-card__label">Starting from</span>
+          <span class="trek-book-card__price" style="font-size:1.2rem">Price on Request<span></span></span>
+        </div>
+        <div class="trek-book-card__badges">
+          <span>Keylong, Lahaul</span><span>7 Days</span>
+          <span style="color:#c9a96e">Beginner – Advanced</span>
+        </div>
+        <a href="/booking?trek=Ice+Climbing+Course+(Keylong)" class="btn btn--primary btn--full" style="margin-top:8px">Book This Course</a>
+        <a href="https://wa.me/918580475396?text=Hi%20Fradpaix%2C%20I%20am%20interested%20in%20the%207-Day%20Ice%20Climbing%20Course%20at%20Keylong" target="_blank" rel="noopener" class="btn--wa-book">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.17 1.6 5.98L0 24l6.18-1.57A12.02 12.02 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.21-1.25-6.22-3.48-8.52zM12 22c-1.85 0-3.66-.5-5.24-1.44l-.37-.22-3.87.99 1.03-3.76-.24-.39A9.96 9.96 0 0 1 2 12C2 6.48 6.48 2 12 2c2.67 0 5.18 1.04 7.07 2.93A9.93 9.93 0 0 1 22 12c0 5.52-4.48 10-10 10zm5.49-7.4c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.76-1.66-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51-.17 0-.37-.02-.57-.02s-.52.07-.8.37c-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.87 1.22 3.07.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.19-.57-.34z"/></svg>
+          Chat on WhatsApp
+        </a>
+        <div class="trek-book-card__contact">
+          <a href="tel:+918580475396">+91 8580475396</a>
+          <a href="tel:+919211737850">+91 9211737850</a>
+          <a href="mailto:fradpaix@gmail.com">fradpaix@gmail.com</a>
+        </div>
+        <div class="trek-book-card__divider"></div>
+        <div class="trek-book-card__includes">
+          <strong>Price includes:</strong>
+          <ul>
+            <li>✓ Hotel / homestay stay</li>
+            <li>✓ All meals (veg, non-veg, egg)</li>
+            <li>✓ All technical equipment</li>
+            <li>✓ 1 : 3 certified instructors</li>
+            <li>✓ Manali ↔ Keylong transfers</li>
+            <li>✓ Permits &amp; entry fees</li>
+            <li>✓ First aid &amp; oxygen on-site</li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FOOTER -->
   <footer class="footer">
     <div class="container footer__inner">
       <div class="footer__brand">
@@ -193,15 +503,24 @@
           <img src="logo.png" alt="Fradpaix" class="footer__logo-img" loading="lazy" />
         </a>
         <p>Small groups. Wild places.<br>Real adventures.</p>
+        <div class="footer__social">
+          <a href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Instagram" class="social-icon social-icon--ig">
+            <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor"/></svg>
+          </a>
+          <a href="https://wa.me/918580475396" target="_blank" rel="noopener" aria-label="WhatsApp" class="social-icon social-icon--wa">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.93 11.93 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.17 1.6 5.98L0 24l6.18-1.57A12.02 12.02 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.21-1.25-6.22-3.48-8.52z"/></svg>
+          </a>
+          <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook" class="social-icon social-icon--fb">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
       </div>
       <div class="footer__col">
         <h4>Adventures</h4>
         <ul>
           <li><a href="/trekking">Trekking</a></li>
           <li><a href="/expedition">Expeditions</a></li>
-          <li><a href="/skiing-courses">Skiing Courses</a></li>
-          <li><a href="/snowboarding-courses">Snowboarding Courses</a></li>
-          <li><a href="/ice-climbing-courses">Ice Climbing Courses</a></li>
+          <li><a href="/courses">Courses</a></li>
         </ul>
       </div>
       <div class="footer__col">
@@ -237,7 +556,6 @@
   <script src="supabase-config.js"></script>
   <script src="treks-data.js"></script>
   <script src="fradpaix-data.js"></script>
-  <script src="fradpaix-hero.js"></script>
   <script src="fradpaix-dynamic.js"></script>
   <script src="script.js"></script>
 </body>
