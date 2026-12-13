@@ -38,18 +38,16 @@
   var tripSlug = null;
   var table = null;
 
+  var heroSection = heroBg.closest('.page-hero');
   var galleryEl = document.querySelector('[data-trip-gallery]');
-  var slugEl    = document.querySelector('[data-trip-slug]');
-  var courseEl  = document.querySelector('[data-course-slug]');
+  var courseSlug = heroBg.getAttribute('data-course-slug') || (heroSection && heroSection.getAttribute('data-course-slug'));
+  var tripSlugAttr = heroBg.getAttribute('data-trip-slug') || (heroSection && heroSection.getAttribute('data-trip-slug'));
 
-  // Priority: explicit course slug > trip-slug > gallery attribute
-  // (course pages may also have data-trip-gallery for the gallery panel —
-  //  we must NOT use that to query packages/expeditions)
-  if (courseEl) {
-    tripSlug = courseEl.getAttribute('data-course-slug');
+  if (courseSlug) {
+    tripSlug = courseSlug;
     table = 'courses';
-  } else if (slugEl) {
-    tripSlug = slugEl.getAttribute('data-trip-slug');
+  } else if (tripSlugAttr) {
+    tripSlug = tripSlugAttr;
     table = 'courses';
   } else if (galleryEl) {
     tripSlug = galleryEl.getAttribute('data-trip-gallery');
@@ -61,10 +59,24 @@
 
   var CACHE_KEY = 'fradpaix-hero-' + tripSlug + '-v1';
 
-  /* ---- Apply an image URL to the hero (non-destructive) ---- */
+  /* ---- Apply an image URL to the hero (or clear to neutral placeholder) ---- */
   function applyImage(url) {
-    if (!url) return;
+    if (!url) {
+      heroBg.style.backgroundImage = '';
+      return;
+    }
     heroBg.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
+  }
+
+  function bustUrl(url, updatedAt) {
+    if (!url) return null;
+    if (window.FradpaixDB && window.FradpaixDB.bustUrl) {
+      return window.FradpaixDB.bustUrl(url, updatedAt) || null;
+    }
+    if (!updatedAt || url.indexOf('fradpaix-images') === -1) return url;
+    var ts = Date.parse(updatedAt);
+    if (isNaN(ts)) return url;
+    return url + (url.indexOf('?') === -1 ? '?' : '&') + 'v=' + ts;
   }
 
   /* ---- Read / write cache ---- */
@@ -94,36 +106,46 @@
 
       if (table === 'courses') {
         return client.from('courses')
-          .select('main_image')
+          .select('main_image, updated_at')
           .eq('slug', tripSlug)
           .eq('published', true)
           .limit(1)
-          .then(function (r) { return r.data && r.data[0] ? r.data[0].main_image : null; });
+          .then(function (r) {
+            var row = r.data && r.data[0];
+            return row && row.main_image ? bustUrl(row.main_image, row.updated_at) : null;
+          });
       }
 
       // 'auto' — try packages first, then expeditions
       return client.from('packages')
-        .select('main_image')
+        .select('main_image, updated_at')
         .eq('slug', tripSlug)
         .eq('published', true)
         .limit(1)
         .then(function (r) {
-          if (r.data && r.data[0] && r.data[0].main_image) {
-            return r.data[0].main_image;
+          var row = r.data && r.data[0];
+          if (row && row.main_image) {
+            return bustUrl(row.main_image, row.updated_at);
           }
           // Not in packages — try expeditions
           return client.from('expeditions')
-            .select('main_image')
+            .select('main_image, updated_at')
             .eq('slug', tripSlug)
             .eq('published', true)
             .limit(1)
             .then(function (r2) {
-              return r2.data && r2.data[0] ? r2.data[0].main_image : null;
+              var row2 = r2.data && r2.data[0];
+              return row2 && row2.main_image ? bustUrl(row2.main_image, row2.updated_at) : null;
             });
         });
 
     }).then(function (url) {
-      if (!url) return;
+      if (!url) {
+        try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+        applyImage(null);
+        bustListCache(tripSlug);
+        return;
+      }
       writeCache(url);
       applyImage(url);
       // Also invalidate the trips list cache so the listing card

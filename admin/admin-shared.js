@@ -250,7 +250,7 @@ var ImageUpload = (function () {
     var path = (folder ? folder + '/' : '') + uid + '.' + ext;
 
     var up = await client.storage.from(BUCKET).upload(path, file, {
-      contentType: file.type, upsert: false, cacheControl: '86400'
+      contentType: file.type, upsert: false, cacheControl: '3600'
     });
     if (up.error) {
       // Translate common Supabase storage error codes into plain messages
@@ -279,8 +279,24 @@ var ImageUpload = (function () {
     } catch (e) { /* non-fatal — image deletion failure should not block UI */ }
   }
 
-  return { upload: upload, remove: remove, BUCKET: BUCKET };
+  function extractPath(url) {
+    if (!url) return null;
+    var clean = String(url).split('?')[0];
+    var m = /\/object\/public\/fradpaix-images\/(.+)$/.exec(clean);
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+
+  return { upload: upload, remove: remove, extractPath: extractPath, BUCKET: BUCKET };
 })();
+
+function bustPublicCaches(slug) {
+  try {
+    if (slug) localStorage.removeItem('fradpaix-hero-' + slug + '-v1');
+    localStorage.removeItem('fradpaix-trips-cache-v1');
+    localStorage.removeItem('fradpaix-courses-cache-v1');
+    localStorage.removeItem('fradpaix-settings-v1');
+  } catch (e) {}
+}
 
 // ---- Table search helper ----
 function filterRows(rows, q, fields) {

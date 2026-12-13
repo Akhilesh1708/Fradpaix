@@ -467,13 +467,16 @@ if (backToTop) {
 // =========================================
 // HOMEPAGE & FORM DYNAMIC RENDERING (treks-data.js)
 // =========================================
-(function renderDynamicTrips() {
+function renderDynamicTrips() {
   const trips = window.FRADPAIX_TRIPS;
   if (!Array.isArray(trips) || !trips.length) return;
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
+  const bgStyle = img => img
+    ? `background-image:url('${esc(img)}')`
+    : 'background:linear-gradient(135deg,#0e161d 0%,#1a2833 100%)';
 
   // 1. Hero slideshow
   const hsTrack = document.querySelector('#hs-track[data-dynamic="hero"]');
@@ -485,12 +488,11 @@ if (backToTop) {
 
     if (heroTrips.length) {
       hsTrack.innerHTML = heroTrips
-        .filter(t => t.image) // skip until Supabase provides an image
         .map((t, i) => `
         <div class="hs__slide${i === 0 ? ' hs__slide--active' : ''}" data-index="${i}"
              data-duration="${esc(t.duration)}" data-altitude="${esc(t.heroAltitude || t.altitude)}"
              data-difficulty="${esc(t.difficulty)}" data-price="${esc(t.heroPrice || t.price)}">
-          <div class="hs__bg" style="background-image:url('${esc(t.image)}')"></div>
+          <div class="hs__bg" style="${bgStyle(t.image)}"></div>
           <div class="hs__overlay"></div>
           <div class="hs__pill"><span class="hs__pill-tag">Upcoming Events</span></div>
           <div class="hs__content container">
@@ -522,10 +524,9 @@ if (backToTop) {
 
     if (!items.length) return;
     trackEl.innerHTML = items
-      .filter(t => t.image) // skip trips with no image — Supabase hasn't loaded one yet
       .map(t => `
       <article class="cs__card trip-detail-card">
-        <div class="trip-detail-card__img" style="background-image:url('${esc(t.image)}')">
+        <div class="trip-detail-card__img" style="${bgStyle(t.image)}">
           <span class="trip-detail-card__badge">${esc(t.badge || t.difficulty.toUpperCase())}</span>
         </div>
         <div class="trip-detail-card__body">
@@ -578,15 +579,14 @@ if (backToTop) {
     sel.innerHTML = `<option value="">— Select a trek / expedition —</option>${opts}${courseOpts}<option value="Other / Custom">Other / Custom</option>`;
     if (currentVal) sel.value = currentVal;
   });
-})();
+}
+renderDynamicTrips();
 
 // =========================================
 // HERO FULL-SCREEN SLIDER
 // =========================================
 (function initHeroSlider() {
   const track       = document.getElementById('hs-track');
-  const slides      = document.querySelectorAll('.hs__slide');
-  const dots        = document.querySelectorAll('.hs__dot');
   const prevBtn     = document.getElementById('hs-prev');
   const nextBtn     = document.getElementById('hs-next');
   const progressBar = document.getElementById('hs-progress-bar');
@@ -594,7 +594,11 @@ if (backToTop) {
   const statAltitude   = document.getElementById('hs-stat-altitude');
   const statDifficulty = document.getElementById('hs-stat-difficulty');
   const statPrice      = document.getElementById('hs-stat-price');
-  if (!track || !slides.length) return;
+  if (!track) return;
+
+  const getSlides = () => track.querySelectorAll('.hs__slide');
+  const getDots   = () => document.querySelectorAll('#hs-dots .hs__dot');
+  if (!getSlides().length) return;
 
   const DURATION = 5000;
   let current = 0;
@@ -609,6 +613,7 @@ if (backToTop) {
   }
 
   function updateStats(slide) {
+    if (!slide) return;
     const d = slide.dataset;
     const els  = [statDuration, statAltitude, statDifficulty, statPrice];
     const vals = [d.duration, d.altitude, d.difficulty, d.price];
@@ -625,8 +630,11 @@ if (backToTop) {
   }
 
   function goTo(index) {
+    const slides = getSlides();
+    const dots = getDots();
+    if (!slides.length) return;
     // Remove active from current
-    slides[current].classList.remove('hs__slide--active');
+    slides[current]?.classList.remove('hs__slide--active');
     dots[current]?.classList.remove('hs__dot--active');
     // Wrap index
     current = ((index % slides.length) + slides.length) % slides.length;
@@ -650,9 +658,29 @@ if (backToTop) {
     timer = setTimeout(() => goTo(current + 1), DURATION);
   }
 
+  function bindDots() {
+    getDots().forEach(dot => {
+      if (dot.dataset.bound) return;
+      dot.dataset.bound = '1';
+      dot.addEventListener('click', () => goTo(parseInt(dot.dataset.goto)));
+    });
+  }
+
+  function resetToFirst() {
+    const slides = getSlides();
+    const dots = getDots();
+    if (!slides.length) return;
+    current = 0;
+    moveTo(0, false);
+    slides.forEach((s, i) => s.classList.toggle('hs__slide--active', i === 0));
+    dots.forEach((d, i) => d.classList.toggle('hs__dot--active', i === 0));
+    bindDots();
+    updateStats(slides[0]);
+    restartProgress();
+  }
+
   prevBtn?.addEventListener('click', () => goTo(current - 1));
   nextBtn?.addEventListener('click', () => goTo(current + 1));
-  dots.forEach(dot => dot.addEventListener('click', () => goTo(parseInt(dot.dataset.goto))));
 
   // Touch swipe
   let touchStartX = 0;
@@ -675,18 +703,17 @@ if (backToTop) {
     if (e.key === 'ArrowRight') goTo(current + 1);
   });
 
+  window.__refreshHeroSlider = resetToFirst;
+
   // Init — position without animation, then activate
-  moveTo(0, false);
-  slides[0].classList.add('hs__slide--active');
-  dots[0]?.classList.add('hs__dot--active');
-  updateStats(slides[0]);
-  restartProgress();
+  resetToFirst();
 })();
 
 // =========================================
 // CARD SLIDER (supports multiple sliders via classes)
 // =========================================
 (function initCardSliders() {
+  const sliderRefreshers = [];
   document.querySelectorAll('.cs__wrapper').forEach(wrapper => {
     const csTrack  = wrapper.querySelector('.cs__track');
     const csPrev   = wrapper.querySelector('.cs__arrow--prev');
@@ -695,15 +722,15 @@ if (backToTop) {
     const csFill   = wrapper.querySelector('.cs__progress-fill');
     if (!csTrack) return;
 
-    const cards = Array.from(csTrack.querySelectorAll('.cs__card'));
-    if (!cards.length) return;
+    const getCards = () => Array.from(csTrack.querySelectorAll('.cs__card'));
 
     let idx = 0;
     let isDragging = false, dragStartX = 0, dragOffset = 0;
     let autoTimer;
 
-    // Build dots
-    if (csDotsEl) {
+    function buildDots() {
+      const cards = getCards();
+      if (!csDotsEl) return;
       csDotsEl.innerHTML = '';
       cards.forEach((_, i) => {
         const d = document.createElement('button');
@@ -714,11 +741,16 @@ if (backToTop) {
       });
     }
 
-    function cardW() { return (cards[0]?.getBoundingClientRect().width || 340) + 24; }
+    function cardW() {
+      const cards = getCards();
+      return (cards[0]?.getBoundingClientRect().width || 340) + 24;
+    }
     function visCount() { return Math.max(1, Math.floor(csTrack.parentElement.getBoundingClientRect().width / cardW())); }
-    function maxIdx() { return Math.max(0, cards.length - visCount()); }
+    function maxIdx() { return Math.max(0, getCards().length - visCount()); }
 
     function slideTo(i, animate = true) {
+      const cards = getCards();
+      if (!cards.length) return;
       idx = ((i % cards.length) + cards.length) % cards.length;
       idx = Math.min(idx, maxIdx());
       csTrack.style.transition = animate
@@ -789,13 +821,28 @@ if (backToTop) {
     function resetAuto() { startAuto(); }
 
     let lastViewportW = viewport.clientWidth;
-    slideTo(0, false);
-    startAuto();
+    function refreshSlider() {
+      buildDots();
+      slideTo(0, false);
+      startAuto();
+    }
+    sliderRefreshers.push(refreshSlider);
+    refreshSlider();
     window.addEventListener('resize', () => {
       if (viewport.clientWidth === lastViewportW) return;
       lastViewportW = viewport.clientWidth;
       slideTo(idx, false);
     });
+  });
+
+  window.__refreshCardSliders = function () {
+    sliderRefreshers.forEach(fn => fn());
+  };
+
+  window.addEventListener('fradpaix:data-updated', () => {
+    renderDynamicTrips();
+    if (window.__refreshHeroSlider) window.__refreshHeroSlider();
+    if (window.__refreshCardSliders) window.__refreshCardSliders();
   });
 })();
 

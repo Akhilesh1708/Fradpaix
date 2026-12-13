@@ -19,7 +19,7 @@
     }
   } catch (e) { /* storage unavailable — ignore */ }
 })();
-   ------------------------------------------------------------
+/* ============================================================
    PASTE YOUR VALUES BELOW (Project Settings → API in Supabase):
      SUPABASE_URL        → Project URL           (safe to expose)
      SUPABASE_ANON_KEY  → Publishable/anon key  (safe to expose)

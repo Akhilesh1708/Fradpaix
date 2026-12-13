@@ -214,6 +214,7 @@
       '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
       '<img id="img-preview" style="width:120px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--a-border)" alt="main image preview" />' +
       '<input type="file" id="img-file" accept="image/jpeg,image/png,image/webp" style="width:auto;min-height:0" />' +
+      '<button type="button" class="btn btn--danger btn--sm" id="img-remove-btn" style="display:none">Remove Image</button>' +
       '</div><div style="font-size:0.72rem;color:var(--a-muted);margin-top:4px">JPG/PNG/WebP up to 5 MB. Uploads go to Supabase Storage.</div></div>' +
       // Gallery images section
       '<div class="full"><label style="margin-bottom:8px;display:block">Gallery Images</label>' +
@@ -242,8 +243,26 @@
     });
 
     var preview = modal.root.querySelector('#img-preview');
+    var removeMainBtn = modal.root.querySelector('#img-remove-btn');
     var uploadedPath = null;
-    if (isEdit && row.main_image) preview.src = row.main_image;
+    var mainImageRemoved = false;
+    if (isEdit && row.main_image) {
+      preview.src = row.main_image;
+      removeMainBtn.style.display = 'inline-flex';
+    } else {
+      preview.style.display = 'none';
+    }
+
+    removeMainBtn.addEventListener('click', async function () {
+      var ok = await confirmDialog('Remove the main image from this ' + CFG.label.toLowerCase() + '? The file will be deleted from storage when you save.', 'Remove Image');
+      if (!ok) return;
+      mainImageRemoved = true;
+      delete preview.dataset.newUrl;
+      preview.removeAttribute('src');
+      preview.style.display = 'none';
+      removeMainBtn.style.display = 'none';
+      modal.root.querySelector('#img-file').value = '';
+    });
 
     modal.root.querySelector('#img-file').addEventListener('change', async function (e) {
       var file = e.target.files[0];
@@ -251,9 +270,11 @@
       try {
         var up = await ImageUpload.upload(file, CFG.imgFolder);
         uploadedPath = up.path;
-        var urlInput = preview;
-        urlInput.src = up.url;
+        mainImageRemoved = false;
+        preview.src = up.url;
+        preview.style.display = 'block';
         preview.dataset.newUrl = up.url;
+        removeMainBtn.style.display = 'inline-flex';
         Toast.ok('Image uploaded.');
       } catch (err) {
         Toast.err(err.message || 'Upload failed.');
@@ -263,6 +284,7 @@
     // ---- Gallery images ----
     // galItems: array of {src, caption} — mirrors the DB gallery JSONB
     var galItems = isEdit && Array.isArray(row.gallery) ? row.gallery.slice() : [];
+    var removedGalleryPaths = [];
 
     function renderGalItems() {
       var host = modal.root.querySelector('#gal-items');
@@ -290,12 +312,13 @@
         del.textContent = '✕';
         del.title = 'Remove';
         del.style.cssText = 'position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:11px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
-        del.addEventListener('click', function () {
+        del.addEventListener('click', async function () {
+          var ok = await confirmDialog('Remove this gallery image? Storage file will be deleted when you save.', 'Remove Image');
+          if (!ok) return;
           var removed = galItems.splice(idx, 1)[0];
-          // Delete the storage file for this gallery image
           if (removed && removed.src) {
-            var m = /\/object\/public\/fradpaix-images\/(.+)$/.exec(removed.src);
-            if (m) ImageUpload.remove(decodeURIComponent(m[1]));
+            var p = ImageUpload.extractPath(removed.src);
+            if (p) removedGalleryPaths.push(p);
           }
           renderGalItems();
         });
@@ -352,7 +375,10 @@
       payload.title = title;
       payload.slug = slugify(fval('fld-slug') || title);
       if (preview.dataset.newUrl) payload.main_image = preview.dataset.newUrl;
-      payload.gallery = galItems;
+      else if (mainImageRemoved) payload.main_image = null;
+      if (CFG.fields !== 'courses') {
+        payload.gallery = galItems;
+      }
 
       // Persist
       var res;
@@ -366,26 +392,18 @@
         err.style.display = 'block';
         return;
       }
-      // If main image was replaced, delete the OLD storage file (not the new one).
-      // The condition was previously inverted — fixed: only remove when URL IS from fradpaix-images.
-      if (isEdit && uploadedPath && row.main_image && row.main_image.indexOf('fradpaix-images') !== -1) {
-        // Extract the storage path from the old URL and remove it
-        var oldMatch = /\/object\/public\/fradpaix-images\/(.+)$/.exec(row.main_image);
-        if (oldMatch) ImageUpload.remove(decodeURIComponent(oldMatch[1]));
+      // If main image was replaced or removed, delete the OLD storage file.
+      if (isEdit && (uploadedPath || mainImageRemoved) && row.main_image) {
+        var oldMainPath = ImageUpload.extractPath(row.main_image);
+        if (oldMainPath) ImageUpload.remove(oldMainPath);
       }
+      // Delete any removed gallery images from storage
+      removedGalleryPaths.forEach(function (p) { ImageUpload.remove(p); });
+
       modal.close();
       Toast.ok(isEdit ? CFG.label + ' updated.' : CFG.label + ' created.');
-      // Bust ALL relevant caches so the public site reflects changes immediately on next load.
       var savedSlug = payload.slug || (isEdit ? row.slug : null);
-      if (savedSlug) {
-        // Per-page hero image cache (fradpaix-hero.js)
-        try { localStorage.removeItem('fradpaix-hero-' + savedSlug + '-v1'); } catch (e) {}
-      }
-      // Global trips / courses list caches (fradpaix-data.js)
-      try { localStorage.removeItem('fradpaix-trips-cache-v1'); } catch (e) {}
-      try { localStorage.removeItem('fradpaix-courses-cache-v1'); } catch (e) {}
-      // Settings cache (in case settings page was open)
-      try { localStorage.removeItem('fradpaix-settings-v1'); } catch (e) {}
+      bustPublicCaches(savedSlug);
       await load();
     });
 
@@ -402,17 +420,28 @@
     var res = await state.client.from(TABLE)
       .update({ published: !row.published }).eq('id', row.id);
     if (res.error) { Toast.err('Update failed: ' + res.error.message); return; }
+    bustPublicCaches(row.slug);
     Toast.ok(row.published ? CFG.label + ' unpublished.' : CFG.label + ' published.');
     await load();
   }
 
   async function removeRow(row) {
     var ok = await confirmDialog(
-      'Delete “' + row.title + '” permanently? This removes it from the website. This cannot be undone.',
+      'Delete “' + row.title + '” permanently? This removes it from the website and deletes its images from storage. This cannot be undone.',
       'Delete ' + CFG.deleteNoun);
     if (!ok) return;
     var res = await state.client.from(TABLE).delete().eq('id', row.id);
     if (res.error) { Toast.err('Delete failed: ' + res.error.message); return; }
+    // Delete associated storage files
+    var mainPath = ImageUpload.extractPath(row.main_image);
+    if (mainPath) ImageUpload.remove(mainPath);
+    if (Array.isArray(row.gallery)) {
+      row.gallery.forEach(function (item) {
+        var gp = ImageUpload.extractPath(item && item.src);
+        if (gp) ImageUpload.remove(gp);
+      });
+    }
+    bustPublicCaches(row.slug);
     Toast.ok(CFG.label + ' deleted.');
     await load();
   }

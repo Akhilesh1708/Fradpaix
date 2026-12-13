@@ -80,6 +80,11 @@
 
       var res = await client.from('site_settings').update(payload).eq('id', current.id);
       if (res.error) { Toast.err('Save failed: ' + res.error.message); return; }
+      if (newLogo && current.logo_url) {
+        var oldLogoPath = ImageUpload.extractPath(current.logo_url);
+        if (oldLogoPath) ImageUpload.remove(oldLogoPath);
+      }
+      bustPublicCaches();
       Toast.ok('Settings saved. The website will show updated values.');
     });
 

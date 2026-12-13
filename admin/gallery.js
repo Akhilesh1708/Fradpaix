@@ -162,10 +162,10 @@
         if (!ok) return;
         var res = await state.client.from('gallery').delete().eq('id', row.id);
         if (res.error) { Toast.err(res.error.message); return; }
-        // Also try removing the storage file
         // Extract the storage path from the URL and delete the file from Storage
-        var m = /\/object\/public\/fradpaix-images\/(.+)$/.exec(row.image_url || '');
-        if (m) ImageUpload.remove(decodeURIComponent(m[1]));
+        var storagePath = ImageUpload.extractPath(row.image_url);
+        if (storagePath) ImageUpload.remove(storagePath);
+        bustPublicCaches();
         Toast.ok('Image deleted.');
         await load();
       });

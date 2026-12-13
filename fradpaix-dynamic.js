@@ -16,6 +16,20 @@
     });
   };
 
+  function bustUrl(url, updatedAt) {
+    if (!url) return '';
+    if (window.FradpaixDB && window.FradpaixDB.bustUrl) {
+      return window.FradpaixDB.bustUrl(url, updatedAt);
+    }
+    return url;
+  }
+
+  function imgBgStyle(url, updatedAt) {
+    var clean = bustUrl(url, updatedAt);
+    if (!clean) return 'background:linear-gradient(135deg,#0e161d 0%,#1a2833 100%)';
+    return 'background-image:url(\'' + esc(clean) + '\')';
+  }
+
   var SETTINGS_CACHE_KEY = 'fradpaix-settings-v1';
   var SETTINGS_TTL = 10 * 60 * 1000;
 
@@ -62,12 +76,15 @@
 
         // --- Strategy 1: patch card images by slug ---
         rows.forEach(function (row) {
-          if (!row.main_image) return;
           var card = grid.querySelector('[data-course-slug="' + row.slug + '"]');
           if (!card) return;
           var imgDiv = card.querySelector('.trip-detail-card__img');
           if (imgDiv) {
-            imgDiv.style.backgroundImage = 'url("' + esc(row.main_image) + '")';
+            if (row.main_image) {
+              imgDiv.style.backgroundImage = 'url("' + esc(bustUrl(row.main_image, row.updated_at)) + '")';
+            } else {
+              imgDiv.style.backgroundImage = '';
+            }
           }
           // Also update price if present
           var priceVal = card.querySelector('.trip-detail-card__price-val');
@@ -77,26 +94,17 @@
           if (desc && row.card_desc) desc.textContent = row.card_desc;
         });
 
-        // --- Strategy 2: full rebuild if Supabase has all cards with page URLs ---
-        var withUrls = rows.filter(function (r) { return r.page_url || r.slug; });
-        if (withUrls.length < 1) return; // nothing to rebuild with
-
-        // Only do a full rebuild when ALL published courses have a main_image
-        // (prevents replacing a good static layout with broken cards)
-        var allHaveImages = rows.every(function (r) { return !!r.main_image; });
-        if (!allHaveImages) return;
-
+        // --- Strategy 2: full rebuild from Supabase ---
         var html = rows.map(function (row) {
           var url = '/' + (row.page_url || row.slug).replace(/\.html$/, '');
           var badge = row.badge || (row.category || 'COURSE').toUpperCase();
           var tag = row.region || 'Solang Valley · Manali';
           var price = row.price || 'Price on Request';
           var desc = row.card_desc || '';
-          var img = row.main_image;
 
           return '<article class="trip-detail-card" data-course-slug="' + esc(row.slug) + '">' +
             '<a href="' + esc(url) + '" style="text-decoration:none">' +
-            '<div class="trip-detail-card__img" style="background-image:url(\'' + esc(img) + '\')">' +
+            '<div class="trip-detail-card__img" style="' + imgBgStyle(row.main_image, row.updated_at) + '">' +
             '<span class="trip-detail-card__badge" style="background:#c9a96e;color:#0d0d0d">' + esc(badge) + '</span>' +
             '</div></a>' +
             '<div class="trip-detail-card__body">' +
@@ -112,7 +120,7 @@
             '<a href="' + esc(url) + '" class="btn btn--primary">View Course</a>' +
             '</div></div></article>';
         }).join('');
-        grid.innerHTML = html;
+        if (html) grid.innerHTML = html;
       });
     }).catch(function () { /* Supabase unavailable — static HTML stays */ });
   }
@@ -148,7 +156,7 @@
       var diffStyle = diffColor(t.difficulty) ? ' style="color:' + diffColor(t.difficulty) + '"' : '';
       return '<div class="trip-detail-card">' +
         '<a href="' + esc(t.url) + '" style="text-decoration:none">' +
-        '<div class="trip-detail-card__img" style="background-image:url(\'' + esc(t.image) + '\')">' +
+        '<div class="trip-detail-card__img" style="' + imgBgStyle(t.image) + '">' +
         '<span class="trip-detail-card__badge"' + badgeStyle + '>' + esc(badge) + '</span>' +
         '</div></a>' +
         '<div class="trip-detail-card__body">' +
@@ -177,13 +185,12 @@
       }).then(function (r) {
         if (r.error || !r.data || !r.data.length) return;
         var html = r.data
-          .filter(function (row) { return !!row.main_image; }) // skip rows with no image
           .map(function (row) {
           return buildCard({
             type:       'trek',
             title:      row.title,
             url:        (row.page_url || row.slug).replace(/\.html$/, ''),
-            image:      row.main_image || '',
+            image:      bustUrl(row.main_image || '', row.updated_at),
             region:     row.region || row.eyebrow || '',
             eyebrow:    row.eyebrow || '',
             altitude:   row.altitude || '',
@@ -208,7 +215,7 @@
     function buildCard(e) {
       return '<article class="trip-detail-card">' +
         '<a href="' + esc(e.url) + '" style="text-decoration:none">' +
-        '<div class="trip-detail-card__img" style="background-image:url(\'' + esc(e.image) + '\')">' +
+        '<div class="trip-detail-card__img" style="' + imgBgStyle(e.image) + '">' +
         '<span class="trip-detail-card__badge">' + esc(e.badge || 'EXPEDITION') + '</span>' +
         '</div></a>' +
         '<div class="trip-detail-card__body">' +
@@ -237,12 +244,11 @@
       }).then(function (r) {
         if (r.error || !r.data || !r.data.length) return;
         var html = r.data
-          .filter(function (row) { return !!row.main_image; }) // skip rows with no image
           .map(function (row) {
           return buildCard({
             title:      row.title,
             url:        (row.page_url || row.slug).replace(/\.html$/, ''),
-            image:      row.main_image || '',
+            image:      bustUrl(row.main_image || '', row.updated_at),
             region:     row.region || row.eyebrow || '',
             eyebrow:    row.eyebrow || '',
             altitude:   row.altitude || '',
@@ -267,7 +273,7 @@
       if (!Array.isArray(items) || !items.length) { return; } // keep static fallback visible
       var frag = items.map(function (c) {
         return '<article class="cs__card trip-detail-card">' +
-          '<div class="trip-detail-card__img" style="background-image:url(\'' + esc(c.image) + '\')">' +
+          '<div class="trip-detail-card__img" style="' + imgBgStyle(c.image) + '">' +
           '<span class="trip-detail-card__badge">' + esc(c.badge || 'COURSES') + '</span></div>' +
           '<div class="trip-detail-card__body">' +
           '<span class="trip-detail-card__tag">' + esc(c.category) + (c.region ? ' · ' + esc(c.region) : '') + '</span>' +
@@ -287,6 +293,7 @@
           '</div></div></article>';
       }).join('');
       track.innerHTML = frag;
+      if (window.__refreshCardSliders) window.__refreshCardSliders();
     }
 
     // Render from cache synchronously, then refresh
@@ -351,13 +358,18 @@
           '<p style="color:var(--clr-muted);font-size:0.9rem">Gallery images will appear here once uploaded via the admin panel.</p>';
         return;
       }
-      var html = '<h2 class="trek-section-title">Skiing Course Gallery</h2>' +
+      var pageTitleEl = document.querySelector('.page-hero__title, h1');
+      var galleryHeading = pageTitleEl
+        ? pageTitleEl.textContent.replace(/\s+/g, ' ').trim() + ' Gallery'
+        : 'Gallery';
+      var html = '<h2 class="trek-section-title">' + esc(galleryHeading) + '</h2>' +
         '<div class="trek-gallery-grid">';
       items.forEach(function (it) {
+        var imgUrl = bustUrl(it.image_url, it.updated_at);
         html += '<figure class="trek-gallery-card" ' +
-          'data-lightbox-src="' + esc(it.image_url) + '" ' +
-          'data-lightbox-alt="' + esc(it.caption || 'Fradpaix Skiing') + '">' +
-          '<div class="trek-gallery-img" style="background-image:url(\'' + esc(it.image_url) + '\')"></div>' +
+          'data-lightbox-src="' + esc(imgUrl) + '" ' +
+          'data-lightbox-alt="' + esc(it.caption || galleryHeading) + '">' +
+          '<div class="trek-gallery-img" style="' + imgBgStyle(imgUrl) + '"></div>' +
           (it.caption ? '<figcaption class="trek-gallery-caption">' + esc(it.caption) + '</figcaption>' : '') +
           '</figure>';
       });
@@ -419,28 +431,34 @@
       if (!client) return;
       return import('https://esm.sh/@supabase/supabase-js@2').then(function () {
         // Try 'homepage' category first
-        return client.from('gallery').select('image_url,caption')
+        return client.from('gallery').select('image_url,caption,updated_at')
           .eq('published', true).ilike('category', 'homepage')
           .order('sort_order').limit(6)
           .then(function (r) {
             var items = (!r.error && r.data && r.data.length) ? r.data : [];
             if (items.length >= 3) return items;
             // Fallback: any published images
-            return client.from('gallery').select('image_url,caption')
+            return client.from('gallery').select('image_url,caption,updated_at')
               .eq('published', true).order('sort_order').limit(6)
               .then(function (r2) { return (!r2.error && r2.data) ? r2.data : []; });
           });
       });
     }).then(function (items) {
-      if (!Array.isArray(items) || !items.length) return; // keep grid empty — no stale images
+      if (!Array.isArray(items) || !items.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;padding:40px;text-align:center;color:var(--clr-muted);font-size:0.9rem">Gallery images will appear here once uploaded via the Admin Dashboard.</div>';
+        return;
+      }
       var classes = ['gallery__item--1','gallery__item--2','gallery__item--3',
                      'gallery__item--4','gallery__item--5','gallery__item--6'];
       grid.innerHTML = items.map(function (it, i) {
+        var imgUrl = bustUrl(it.image_url, it.updated_at);
+        var cap = it.caption ? '<span class="gallery__caption">' + esc(it.caption) + '</span>' : '';
         return '<div class="gallery__item ' + (classes[i] || '') + '"' +
-          ' style="background-image:url(\'' + esc(it.image_url) + '\')"' +
+          ' style="' + imgBgStyle(imgUrl) + '"' +
           ' role="button" tabindex="0"' +
-          ' data-lightbox-src="' + esc(it.image_url) + '"' +
+          ' data-lightbox-src="' + esc(imgUrl) + '"' +
           ' data-lightbox-alt="' + esc(it.caption || 'Fradpaix gallery') + '">' +
+          cap +
           '</div>';
       }).join('');
       if (window.__rebindGalleryLightbox) window.__rebindGalleryLightbox();
@@ -448,7 +466,7 @@
   }
 
   // ---------- Homepage journal card images ----------
-  // Loads images from gallery table (category: 'journal') or from blog covers.
+  // Priority: published blogs with cover_image → gallery (category: 'journal') → general gallery.
   function dynamicJournalImages() {
     var ids = ['journal-img-0','journal-img-1','journal-img-2'];
     var targets = ids.map(function (id) { return document.getElementById(id); }).filter(Boolean);
@@ -456,24 +474,43 @@
 
     window.FradpaixDB.getClient().then(function (client) {
       if (!client) return;
-      return import('https://esm.sh/@supabase/supabase-js@2').then(function () {
-        return client.from('gallery').select('image_url')
-          .eq('published', true).ilike('category', 'journal')
-          .order('sort_order').limit(3)
-          .then(function (r) {
-            var items = (!r.error && r.data && r.data.length) ? r.data : [];
-            if (items.length >= 1) return items;
-            // Fallback: first 3 published gallery items
-            return client.from('gallery').select('image_url')
-              .eq('published', true).order('sort_order').limit(3)
-              .then(function (r2) { return (!r2.error && r2.data) ? r2.data : []; });
-          });
-      });
+      return client.from('blogs').select('title,description,cover_image,published_at,updated_at')
+        .eq('published', true)
+        .order('published_at', { ascending: false })
+        .limit(3)
+        .then(function (br) {
+          var blogs = (!br.error && br.data) ? br.data.filter(function (b) { return !!b.cover_image; }) : [];
+          if (blogs.length) {
+            return blogs.map(function (b) {
+              return { image_url: bustUrl(b.cover_image, b.updated_at), title: b.title, description: b.description, published_at: b.published_at };
+            });
+          }
+          return client.from('gallery').select('image_url,caption,updated_at')
+            .eq('published', true).ilike('category', 'journal')
+            .order('sort_order').limit(3)
+            .then(function (r) {
+              var items = (!r.error && r.data && r.data.length) ? r.data : [];
+              if (items.length >= 1) return items;
+              return client.from('gallery').select('image_url,caption,updated_at')
+                .eq('published', true).order('sort_order').limit(3)
+                .then(function (r2) { return (!r2.error && r2.data) ? r2.data : []; });
+            });
+        });
     }).then(function (items) {
       if (!Array.isArray(items)) return;
       targets.forEach(function (el, i) {
-        if (items[i] && items[i].image_url) {
-          el.style.backgroundImage = 'url("' + esc(items[i].image_url) + '")';
+        var it = items[i];
+        if (it && it.image_url) {
+          el.style.backgroundImage = 'url("' + esc(bustUrl(it.image_url, it.updated_at)) + '")';
+          var card = el.closest('.journal-card');
+          if (card && it.title) {
+            var h3 = card.querySelector('h3');
+            if (h3) h3.textContent = it.title;
+            var p = card.querySelector('p');
+            if (p && it.description) p.textContent = it.description;
+          }
+        } else {
+          el.style.backgroundImage = '';
         }
       });
     }).catch(function () {});
@@ -488,18 +525,20 @@
     window.FradpaixDB.getClient().then(function (client) {
       if (!client) return;
       return import('https://esm.sh/@supabase/supabase-js@2').then(function () {
-        return client.from('gallery').select('image_url')
+        return client.from('gallery').select('image_url,updated_at')
           .eq('published', true).ilike('category', 'about')
           .order('sort_order').limit(1)
           .then(function (r) {
-            if (!r.error && r.data && r.data[0]) return r.data[0].image_url;
-            return client.from('gallery').select('image_url')
+            if (!r.error && r.data && r.data[0]) return bustUrl(r.data[0].image_url, r.data[0].updated_at);
+            return client.from('gallery').select('image_url,updated_at')
               .eq('published', true).order('sort_order').limit(1)
-              .then(function (r2) { return (!r2.error && r2.data && r2.data[0]) ? r2.data[0].image_url : null; });
+              .then(function (r2) {
+                return (!r2.error && r2.data && r2.data[0]) ? bustUrl(r2.data[0].image_url, r2.data[0].updated_at) : null;
+              });
           });
       });
     }).then(function (url) {
-      if (url) el.style.backgroundImage = 'url("' + esc(url) + '")';
+      el.style.backgroundImage = url ? 'url("' + esc(url) + '")' : '';
     }).catch(function () {});
   }
 
@@ -519,10 +558,11 @@
 
       var frag = '';
       items.forEach(function (it, i) {
+        var imgUrl = bustUrl(it.image_url, it.updated_at);
         var size = i % 7 === 0 ? ' gallery-full__item--tall'
                   : (i % 5 === 3 ? ' gallery-full__item--wide' : '');
         frag += '<div class="gallery-full__item' + size + '">' +
-          '<div class="gallery-full__img" style="background-image:url(\'' + esc(it.image_url) + '\')"></div>' +
+          '<div class="gallery-full__img" style="' + imgBgStyle(imgUrl) + '"></div>' +
           '<div class="gallery-full__overlay"><span>' + esc(it.caption || '') + '</span></div>' +
           '</div>';
       });

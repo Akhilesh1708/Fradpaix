@@ -292,9 +292,7 @@ button { cursor: pointer; border: none; background: none; }
 .hero__bg {
   position: absolute;
   inset: 0;
-  background:
-    url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1800&q=80')
-    center center / cover no-repeat;
+  background: linear-gradient(135deg, #0b1116 0%, #15222b 50%, #0d1318 100%) center center / cover no-repeat;
   transform: scale(1.05);
   animation: heroZoom 20s ease-in-out infinite alternate;
 }
@@ -453,20 +451,13 @@ button { cursor: pointer; border: none; background: none; }
 }
 .trip-card:hover .trip-card__img { transform: scale(1.04); }
 
-.trip-card__img--patagonia {
-  background-image: url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=900&q=80');
-}
-.trip-card__img--himalayas {
-  background-image: url('https://images.unsplash.com/photo-1544198365-f5d60b6d8190?w=900&q=80');
-}
-.trip-card__img--dolomites {
-  background-image: url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=900&q=80');
-}
-.trip-card__img--atlas {
-  background-image: url('https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=900&q=80');
-}
+.trip-card__img--patagonia,
+.trip-card__img--himalayas,
+.trip-card__img--dolomites,
+.trip-card__img--atlas,
 .trip-card__img--scandinavia {
-  background-image: url('https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900&q=80');
+  background-color: #11181f;
+  background-image: linear-gradient(135deg, #0e161d 0%, #1a2833 100%);
 }
 
 .trip-card__body {
@@ -525,9 +516,7 @@ button { cursor: pointer; border: none; background: none; }
 .about__img {
   width: 100%;
   aspect-ratio: 4/5;
-  background:
-    url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=900&q=80')
-    center / cover no-repeat;
+  background: linear-gradient(135deg, #0e161d 0%, #1a2833 100%) center / cover no-repeat;
   border-radius: var(--radius);
   box-shadow: 0 32px 80px rgba(0,0,0,0.6);
 }
@@ -605,28 +594,36 @@ button { cursor: pointer; border: none; background: none; }
   background-position: center;
   transition: transform 0.6s ease;
   cursor: pointer;
+  position: relative;
+  overflow: hidden;
 }
 .gallery__item:hover { transform: scale(1.03); }
+.gallery__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 14px 10px;
+  background: linear-gradient(to top, rgba(0,0,0,0.78), transparent);
+  color: #fff;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
 
 .gallery__item--1 {
   grid-column: 1 / 3;
-  background-image: url('https://images.unsplash.com/photo-1551632811-561732d1e306?w=1200&q=80');
+  background-color: #11181f;
 }
-.gallery__item--2 {
-  background-image: url('https://images.unsplash.com/photo-1454496522488-7a8e488e8606?w=700&q=80');
-}
-.gallery__item--3 {
-  background-image: url('https://images.unsplash.com/photo-1476611317561-60117649dd94?w=700&q=80');
+.gallery__item--2,
+.gallery__item--3,
+.gallery__item--5,
+.gallery__item--6 {
+  background-color: #11181f;
 }
 .gallery__item--4 {
   grid-column: 2 / 4;
-  background-image: url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=80');
-}
-.gallery__item--5 {
-  background-image: url('https://images.unsplash.com/photo-1570641963303-92ce4845ed4c?w=700&q=80');
-}
-.gallery__item--6 {
-  background-image: url('https://images.unsplash.com/photo-1533240332313-0db49b459ad6?w=700&q=80');
+  background-color: #11181f;
 }
 
 
@@ -659,14 +656,11 @@ button { cursor: pointer; border: none; background: none; }
 }
 .journal-card:hover .journal-card__img { transform: scale(1.04); }
 
-.journal-card__img--1 {
-  background-image: url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=700&q=80');
-}
-.journal-card__img--2 {
-  background-image: url('https://images.unsplash.com/photo-1544198365-f5d60b6d8190?w=700&q=80');
-}
+.journal-card__img--1,
+.journal-card__img--2,
 .journal-card__img--3 {
-  background-image: url('https://images.unsplash.com/photo-1512100356356-de1b84283e18?w=700&q=80');
+  background-color: #11181f;
+  background-image: linear-gradient(135deg, #0e161d 0%, #1a2833 100%);
 }
 
 .journal-card__body { padding: 24px; display: flex; flex-direction: column; gap: 10px; }
@@ -743,9 +737,7 @@ button { cursor: pointer; border: none; background: none; }
 .contact__bg {
   position: absolute;
   inset: 0;
-  background:
-    url('https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1800&q=80')
-    center / cover no-repeat;
+  background: linear-gradient(135deg, #0a1016 0%, #16222c 100%) center / cover no-repeat;
   filter: brightness(0.25);
   z-index: 0;
 }

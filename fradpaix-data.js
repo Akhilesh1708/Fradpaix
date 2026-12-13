@@ -22,6 +22,14 @@
   var CACHE_KEY = 'fradpaix-trips-cache-v1';
   var CACHE_TTL = 2 * 60 * 1000; // 2 minutes — short TTL ensures admin changes propagate quickly
 
+  function bustUrl(url, updatedAt) {
+    if (!url) return '';
+    if (!updatedAt || url.indexOf('fradpaix-images') === -1) return url;
+    var sep = url.indexOf('?') === -1 ? '?' : '&';
+    var ts = Date.parse(updatedAt);
+    return isNaN(ts) ? url : (url + sep + 'v=' + ts);
+  }
+
   function rowToTrip(row, type) {
     return {
       id: row.slug,
@@ -31,7 +39,7 @@
       eyebrow: row.eyebrow || '',
       region: row.region || '',
       url: (row.page_url || row.slug).replace(/\.html$/, ''),
-      image: row.main_image || '',
+      image: bustUrl(row.main_image || '', row.updated_at),
       duration: row.duration || '',
       altitude: row.altitude || '',
       heroAltitude: String(row.altitude || '').replace(/\s+/g, ''),
@@ -59,7 +67,7 @@
       eyebrow: row.eyebrow || 'Winter · Courses',
       region: row.region || '',
       url: (row.page_url || row.slug).replace(/\.html$/, ''),
-      image: row.main_image || '',
+      image: bustUrl(row.main_image || '', row.updated_at),
       duration: row.duration || 'Multi-day',
       difficulty: row.difficulty || 'Moderate',
       badge: row.badge || 'COURSES',
@@ -144,17 +152,33 @@
       if (pk.error || ex.error) throw pk.error || ex.error;
       var trips = (pk.data || []).map(function (r) { return rowToTrip(r, 'trek'); })
         .concat((ex.data || []).map(function (r) { return rowToTrip(r, 'expedition'); }));
-      if (trips.length) writeCache(trips);
+      if (trips.length) {
+        window.FRADPAIX_TRIPS = trips;
+        writeCache(trips);
+      } else {
+        try { localStorage.removeItem(CACHE_KEY); } catch (e) {}
+      }
       // Bust stale hero caches so detail pages always load the latest image
       (pk.data || []).concat(ex.data || []).forEach(function (row) {
         if (row.slug) bustHeroCacheForSlug(row.slug);
       });
       var courses = (cs.data || []).map(rowToCourse);
-      if (courses.length) writeCourseCache(courses);
+      window.FRADPAIX_COURSES = courses;
+      if (courses.length) {
+        writeCourseCache(courses);
+      } else {
+        try { localStorage.removeItem(COURSE_CACHE_KEY); } catch (e) {}
+      }
       // Bust stale hero caches for courses
       (cs.data || []).forEach(function (row) {
         if (row.slug) bustHeroCacheForSlug(row.slug);
       });
+      // Notify page renderers (script.js) so fresh DB data updates the DOM immediately
+      try {
+        window.dispatchEvent(new CustomEvent('fradpaix:data-updated', {
+          detail: { trips: trips, courses: courses }
+        }));
+      } catch (e) {}
     }).catch(function (err) {
       console.warn('[fradpaix-data] background refresh failed (static data in use)', err);
     });
@@ -174,6 +198,7 @@
 
   window.FradpaixDB = {
     getClient: getClient,
+    bustUrl: bustUrl,
 
     getSettings: function () {
       return getClient().then(function (client) {
