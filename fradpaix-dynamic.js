@@ -25,6 +25,7 @@
   function run() {
     if (!window.FradpaixDB) return;
     dynamicGallery();
+    dynamicTripGalleryPanel();
     dynamicTestimonials();
     dynamicSettings();
     dynamicCourses();
@@ -206,6 +207,118 @@
       render(window.FRADPAIX_COURSES);
     }
     window.FradpaixDB.getCourses().then(render);
+  }
+
+  // ---------- Per-trip / per-course gallery tab panel ----------
+  // Renders the .trek-panel[data-panel="gallery"][data-trip-gallery] tab
+  // on detail pages (treks, expeditions, courses).
+  // For treks/expeditions: images come from trip.gallery (already in FRADPAIX_TRIPS).
+  // For courses (and any slug not found in FRADPAIX_TRIPS): falls back to
+  // querying the gallery table filtered by category matching the slug.
+  function dynamicTripGalleryPanel() {
+    var panel = document.querySelector('.trek-panel[data-panel="gallery"][data-trip-gallery]');
+    if (!panel) return;
+
+    var slug = panel.getAttribute('data-trip-gallery');
+    if (!slug) return;
+
+    // Check if already handled by script.js via FRADPAIX_TRIPS
+    var trips = window.FRADPAIX_TRIPS;
+    if (Array.isArray(trips)) {
+      var trip = trips.find(function (t) { return t.id === slug; });
+      if (trip && Array.isArray(trip.gallery) && trip.gallery.length) return; // script.js handles it
+    }
+
+    // Not in FRADPAIX_TRIPS (course or unloaded trip) — fetch from gallery table by category
+    window.FradpaixDB.getClient().then(function (client) {
+      if (!client) return;
+      return import('https://esm.sh/@supabase/supabase-js@2').then(function () {
+        // Try exact category match first (e.g. "skiing-courses"), then broader slug variations
+        return client
+          .from('gallery')
+          .select('*')
+          .eq('published', true)
+          .ilike('category', slug.replace(/-/g, '%'))
+          .order('sort_order')
+          .order('id');
+      }).then(function (r) {
+        var items = (!r.error && r.data && r.data.length) ? r.data : [];
+
+        // If no match, broaden to any skiing/ski category
+        if (!items.length && slug.indexOf('ski') !== -1) {
+          return client
+            .from('gallery')
+            .select('*')
+            .eq('published', true)
+            .ilike('category', '%ski%')
+            .order('sort_order')
+            .order('id')
+            .then(function (r2) { return (!r2.error && r2.data) ? r2.data : []; });
+        }
+        return items;
+      });
+    }).then(function (items) {
+      if (!Array.isArray(items) || !items.length) {
+        panel.innerHTML =
+          '<h2 class="trek-section-title">Gallery</h2>' +
+          '<p style="color:var(--clr-muted);font-size:0.9rem">Gallery images will appear here once uploaded via the admin panel.</p>';
+        return;
+      }
+      var html = '<h2 class="trek-section-title">Skiing Course Gallery</h2>' +
+        '<div class="trek-gallery-grid">';
+      items.forEach(function (it) {
+        html += '<figure class="trek-gallery-card" ' +
+          'data-lightbox-src="' + esc(it.image_url) + '" ' +
+          'data-lightbox-alt="' + esc(it.caption || 'Fradpaix Skiing') + '">' +
+          '<div class="trek-gallery-img" style="background-image:url(\'' + esc(it.image_url) + '\')"></div>' +
+          (it.caption ? '<figcaption class="trek-gallery-caption">' + esc(it.caption) + '</figcaption>' : '') +
+          '</figure>';
+      });
+      html += '</div>';
+      panel.innerHTML = html;
+
+      // Rebind lightbox to the newly injected cards
+      if (window.__rebindGalleryLightbox) {
+        window.__rebindGalleryLightbox();
+      } else {
+        // Inline lightweight lightbox for the new cards
+        var lb = document.getElementById('gallery-lightbox');
+        if (!lb) {
+          lb = document.createElement('div');
+          lb.className = 'gallery-lightbox';
+          lb.id = 'gallery-lightbox';
+          lb.setAttribute('role', 'dialog');
+          lb.setAttribute('aria-modal', 'true');
+          lb.hidden = true;
+          lb.innerHTML = '<button class="gallery-lightbox__close" type="button" aria-label="Close">×</button>' +
+            '<img class="gallery-lightbox__image" alt="Fradpaix gallery image" />';
+          document.body.appendChild(lb);
+          var lbImg = lb.querySelector('.gallery-lightbox__image');
+          var lbClose = lb.querySelector('.gallery-lightbox__close');
+          var closeLB = function () { lb.hidden = true; document.body.style.overflow = ''; };
+          lbClose.addEventListener('click', closeLB);
+          lb.addEventListener('click', function (e) { if (e.target === lb) closeLB(); });
+          document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) closeLB(); });
+        }
+        panel.querySelectorAll('.trek-gallery-card').forEach(function (card) {
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          var open = function () {
+            var lbImg = lb.querySelector('.gallery-lightbox__image');
+            lbImg.src = card.getAttribute('data-lightbox-src') || '';
+            lbImg.alt = card.getAttribute('data-lightbox-alt') || '';
+            lb.hidden = false;
+            document.body.style.overflow = 'hidden';
+          };
+          card.addEventListener('click', open);
+          card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+        });
+      }
+    }).catch(function () {
+      panel.innerHTML =
+        '<h2 class="trek-section-title">Gallery</h2>' +
+        '<p style="color:var(--clr-muted);font-size:0.9rem">Gallery images will appear here once uploaded via the admin panel.</p>';
+    });
   }
 
   // ---------- Gallery page ----------

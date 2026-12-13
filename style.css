@@ -209,14 +209,12 @@ button { cursor: pointer; border: none; background: none; }
   top: 0; left: 0; right: 0;
   z-index: 100;
   height: var(--nav-h);
-  background: #0b0f14;
-  border-bottom: 1px solid rgba(46,232,181,0.12);
   transition: background var(--transition), box-shadow var(--transition);
 }
 .site-header.scrolled {
-  background: #0b0f14;
+  background: rgba(13,13,13,0.95);
   backdrop-filter: blur(12px);
-  box-shadow: 0 1px 0 rgba(46,232,181,0.12);
+  box-shadow: 0 1px 0 var(--clr-border);
 }
 
 .nav {
@@ -915,7 +913,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 @media (max-width: 768px) {
-  .nav__links { display: none; flex-direction: column; gap: 0; position: fixed; top: var(--nav-h); left: 0; right: 0; background: #0b0f14; backdrop-filter: blur(16px); padding: 20px 24px 32px; border-bottom: 1px solid rgba(46,232,181,0.12); }
+  .nav__links { display: none; flex-direction: column; gap: 0; position: fixed; top: var(--nav-h); left: 0; right: 0; background: rgba(13,13,13,0.98); backdrop-filter: blur(16px); padding: 20px 24px 32px; border-bottom: 1px solid var(--clr-border); }
   .nav__links.open { display: flex; }
   .nav__links li { padding: 12px 0; border-bottom: 1px solid var(--clr-border); }
   .nav__links a { font-size: 1rem; }
