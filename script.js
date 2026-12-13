@@ -336,32 +336,67 @@ if (burger && navLinks) {
   });
 })();
 
-// ---- Render per-trek / per-expedition Gallery tab from treks-data.js ----
+// ---- Render per-trek / per-expedition Gallery tab ----
+// Priority: Supabase DB gallery JSONB column → treks-data.js fallback (now empty)
+// fradpaix-dynamic.js handles course pages; this handles treks/expeditions.
 (function renderTripGalleries() {
   const panels = document.querySelectorAll('.trek-panel[data-panel="gallery"][data-trip-gallery]');
-  const trips = window.FRADPAIX_TRIPS;
-  if (!panels.length || !Array.isArray(trips)) return;
+  if (!panels.length) return;
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[ch]));
 
+  function renderPanel(panel, title, items) {
+    if (!items || !items.length) {
+      panel.innerHTML = '<h2 class="trek-section-title">Gallery</h2>' +
+        '<p style="color:var(--clr-muted);font-size:0.9rem">Gallery images will appear here once uploaded via the admin panel.</p>';
+      return;
+    }
+    panel.innerHTML = '<h2 class="trek-section-title">' + esc(title) + ' Gallery</h2>' +
+      '<div class="trek-gallery-grid">' +
+      items.map(img => '<figure class="trek-gallery-card"' +
+        ' data-lightbox-src="' + esc(img.src) + '"' +
+        ' data-lightbox-alt="' + esc(img.caption || title) + '">' +
+        '<div class="trek-gallery-img" style="background-image:url(\'' + esc(img.src) + '\')"></div>' +
+        (img.caption ? '<figcaption class="trek-gallery-caption">' + esc(img.caption) + '</figcaption>' : '') +
+        '</figure>').join('') +
+      '</div>';
+    // Rebind lightbox
+    if (window.__rebindGalleryLightbox) window.__rebindGalleryLightbox();
+  }
+
   panels.forEach(panel => {
     const tripId = panel.getAttribute('data-trip-gallery');
-    const trip = trips.find(t => t.id === tripId);
-    const items = (trip && Array.isArray(trip.gallery)) ? trip.gallery : [];
-    if (!items.length) return;
 
-    panel.innerHTML = `
-      <h2 class="trek-section-title">${esc(trip.title)} Gallery</h2>
-      <div class="trek-gallery-grid">
-        ${items.map(img => `
-          <figure class="trek-gallery-card" data-lightbox-src="${esc(img.src)}" data-lightbox-alt="${esc(img.caption || trip.title)}">
-            <div class="trek-gallery-img" style="background-image:url('${esc(img.src)}')"></div>
-            ${img.caption ? `<figcaption class="trek-gallery-caption">${esc(img.caption)}</figcaption>` : ''}
-          </figure>
-        `).join('')}
-      </div>`;
+    // 1. Try Supabase first (DB gallery JSONB on packages/expeditions row)
+    if (window.FradpaixDB) {
+      window.FradpaixDB.getClient().then(client => {
+        if (!client) return null;
+        return import('https://esm.sh/@supabase/supabase-js@2').then(() => {
+          // Try packages first
+          return client.from('packages').select('title,gallery').eq('slug', tripId).eq('published', true).limit(1)
+            .then(r => {
+              if (r.data && r.data[0] && Array.isArray(r.data[0].gallery) && r.data[0].gallery.length) {
+                return r.data[0];
+              }
+              // Try expeditions
+              return client.from('expeditions').select('title,gallery').eq('slug', tripId).eq('published', true).limit(1)
+                .then(r2 => (r2.data && r2.data[0]) ? r2.data[0] : null);
+            });
+        });
+      }).then(row => {
+        if (row && Array.isArray(row.gallery) && row.gallery.length) {
+          renderPanel(panel, row.title, row.gallery);
+        } else {
+          // 2. Supabase returned no gallery — show placeholder
+          renderPanel(panel, tripId, []);
+        }
+      }).catch(() => renderPanel(panel, tripId, []));
+    } else {
+      // FradpaixDB not available — show placeholder
+      renderPanel(panel, tripId, []);
+    }
   });
 })();
 
@@ -449,7 +484,9 @@ if (backToTop) {
       .sort((a, b) => (a.heroOrder ?? 999) - (b.heroOrder ?? 999));
 
     if (heroTrips.length) {
-      hsTrack.innerHTML = heroTrips.map((t, i) => `
+      hsTrack.innerHTML = heroTrips
+        .filter(t => t.image) // skip until Supabase provides an image
+        .map((t, i) => `
         <div class="hs__slide${i === 0 ? ' hs__slide--active' : ''}" data-index="${i}"
              data-duration="${esc(t.duration)}" data-altitude="${esc(t.heroAltitude || t.altitude)}"
              data-difficulty="${esc(t.difficulty)}" data-price="${esc(t.heroPrice || t.price)}">
@@ -484,7 +521,9 @@ if (backToTop) {
       .sort((a, b) => (a.homeOrder ?? 999) - (b.homeOrder ?? 999));
 
     if (!items.length) return;
-    trackEl.innerHTML = items.map(t => `
+    trackEl.innerHTML = items
+      .filter(t => t.image) // skip trips with no image — Supabase hasn't loaded one yet
+      .map(t => `
       <article class="cs__card trip-detail-card">
         <div class="trip-detail-card__img" style="background-image:url('${esc(t.image)}')">
           <span class="trip-detail-card__badge">${esc(t.badge || t.difficulty.toUpperCase())}</span>

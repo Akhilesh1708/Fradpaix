@@ -291,7 +291,12 @@
         del.title = 'Remove';
         del.style.cssText = 'position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.6);color:#fff;font-size:11px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0';
         del.addEventListener('click', function () {
-          galItems.splice(idx, 1);
+          var removed = galItems.splice(idx, 1)[0];
+          // Delete the storage file for this gallery image
+          if (removed && removed.src) {
+            var m = /\/object\/public\/fradpaix-images\/(.+)$/.exec(removed.src);
+            if (m) ImageUpload.remove(decodeURIComponent(m[1]));
+          }
           renderGalItems();
         });
 

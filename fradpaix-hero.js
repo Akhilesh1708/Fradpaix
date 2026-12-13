@@ -32,8 +32,9 @@
   if (!heroBg) return; // not a detail page
 
   /* ---- Resolve slug and table from data attributes ---- */
-  // Trek/expedition pages: data-trip-gallery="chanderkhani" (pre-existing)
-  // Course pages:          data-trip-slug="skiing-courses"  (new)
+  // Trek/expedition pages:  data-trip-gallery="chanderkhani"  → packages/expeditions table
+  // Course detail pages:    data-course-slug="skiing-courses"  → courses table (checked first)
+  // Course pages (alt):     data-trip-slug="snowboarding-courses" → courses table
   var tripSlug = null;
   var table = null;
 
@@ -41,18 +42,19 @@
   var slugEl    = document.querySelector('[data-trip-slug]');
   var courseEl  = document.querySelector('[data-course-slug]');
 
-  if (galleryEl) {
-    tripSlug = galleryEl.getAttribute('data-trip-gallery');
-    // Determine table: check if it appears in the expeditions list
-    // by looking at page URL slug patterns. We detect at runtime via
-    // a DB query that tries packages first, then expeditions.
-    table = 'auto'; // resolved at fetch time
+  // Priority: explicit course slug > trip-slug > gallery attribute
+  // (course pages may also have data-trip-gallery for the gallery panel —
+  //  we must NOT use that to query packages/expeditions)
+  if (courseEl) {
+    tripSlug = courseEl.getAttribute('data-course-slug');
+    table = 'courses';
   } else if (slugEl) {
     tripSlug = slugEl.getAttribute('data-trip-slug');
     table = 'courses';
-  } else if (courseEl) {
-    tripSlug = courseEl.getAttribute('data-course-slug');
-    table = 'courses';
+  } else if (galleryEl) {
+    tripSlug = galleryEl.getAttribute('data-trip-gallery');
+    // Determine table at fetch time: try packages first, then expeditions
+    table = 'auto';
   }
 
   if (!tripSlug) return; // no slug found — leave static image in place

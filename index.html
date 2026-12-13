@@ -101,9 +101,10 @@
     <!-- Slides (dynamically populated from treks-data.js) -->
     <div class="hs__track" id="hs-track" data-dynamic="hero">
 
+      <!-- Seed slide — replaced immediately by script.js from Supabase/treks-data -->
       <div class="hs__slide hs__slide--active" data-index="0"
-           data-duration="12D/11N" data-altitude="4,878m" data-difficulty="Hard" data-price="₹18,500">
-        <div class="hs__bg" style="background-image:url('image6.jpeg')"></div>
+           data-duration="" data-altitude="" data-difficulty="" data-price="">
+        <div class="hs__bg"></div>
         <div class="hs__overlay"></div>
         <div class="hs__pill">
           <span class="hs__pill-tag">Upcoming Events</span>
@@ -363,7 +364,7 @@
     <div class="container about__inner">
       <div class="about__visual">
         <div class="about__img-wrap">
-          <div class="about__img" style="background-image:url('image11.jpg')"></div>
+          <div class="about__img" id="about-img" style=""></div>
           <div class="about__badge">
             <span class="about__badge-num">8</span>
             <span class="about__badge-text">Years of<br>Expeditions</span>
@@ -402,13 +403,9 @@
         <h2 class="section-title">Life on the Trail</h2>
       </div>
     </div>
-    <div class="gallery__grid">
-      <div class="gallery__item gallery__item--1" style="background-image:url('image1.jpg')"></div>
-      <div class="gallery__item gallery__item--2" style="background-image:url('image2.jpg')"></div>
-      <div class="gallery__item gallery__item--3" style="background-image:url('image3.jpeg')"></div>
-      <div class="gallery__item gallery__item--4" style="background-image:url('image4.jpeg')"></div>
-      <div class="gallery__item gallery__item--5" style="background-image:url('image5.jpeg')"></div>
-      <div class="gallery__item gallery__item--6" style="background-image:url('image7.jpg')"></div>
+    <!-- Items replaced dynamically from Supabase gallery table via fradpaix-dynamic.js -->
+    <div class="gallery__grid" id="home-gallery-grid">
+      <!-- Static placeholders shown only while Supabase loads; hidden once replaced -->
     </div>
   </section>
 
@@ -419,9 +416,9 @@
         <span class="section-eyebrow">Trail Notes</span>
         <h2 class="section-title">From the Field Journal</h2>
       </div>
-      <div class="journal__grid">
+      <div class="journal__grid" id="journal-grid">
         <article class="journal-card">
-          <div class="journal-card__img" style="background-image:url('image8.jpg');background-size:cover;background-position:center;height:200px"></div>
+          <div class="journal-card__img" id="journal-img-0" style="background-size:cover;background-position:center;height:200px"></div>
           <div class="journal-card__body">
             <span class="journal-card__date">March 14, 2026</span>
             <h3>Five Things Nobody Tells You About Bara Bhangal</h3>
@@ -430,7 +427,7 @@
           </div>
         </article>
         <article class="journal-card">
-          <div class="journal-card__img" style="background-image:url('image9.jpg');background-size:cover;background-position:center;height:200px"></div>
+          <div class="journal-card__img" id="journal-img-1" style="background-size:cover;background-position:center;height:200px"></div>
           <div class="journal-card__body">
             <span class="journal-card__date">January 29, 2026</span>
             <h3>Gear Review: What Survived 60 Days in the Himalayas</h3>
@@ -439,7 +436,7 @@
           </div>
         </article>
         <article class="journal-card">
-          <div class="journal-card__img" style="background-image:url('image10.jpeg');background-size:cover;background-position:center;height:200px"></div>
+          <div class="journal-card__img" id="journal-img-2" style="background-size:cover;background-position:center;height:200px"></div>
           <div class="journal-card__body">
             <span class="journal-card__date">November 5, 2025</span>
             <h3>Why Miyar Valley Should Be on Every Trekker's List</h3>

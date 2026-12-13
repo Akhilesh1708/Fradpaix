@@ -1,16 +1,14 @@
 /* ============================================================================
    FRADPAIX — CENTRAL TRIPS DATA (treks-data.js)
    ============================================================================
-   HOW TO UPDATE TREKS ON THE HOMEPAGE IN SECONDS:
-   1. Edit any trek object below (price, duration, altitude, image, description).
-   2. Set `featuredHero: true` (and `heroOrder: 1, 2, ...`) to show it in the
-      full-screen Hero slideshow at the top of index.html.
-   3. Set `featuredHome: true` (and `homeOrder: 1, 2, ...`) to show it in the
-      "Treks & Expeditions" card slider on index.html.
-   4. To update a trek or expedition's Gallery tab, edit its `gallery: [ ... ]`
-      array (add/remove `{ src: 'photo.jpg', caption: '...' }` items).
-   5. To add a brand-new trek, copy one object `{ ... }`, paste it in the array,
-      and update its fields. Save — no HTML editing required!
+   This file provides STRUCTURAL fallback data only.
+   All image fields are intentionally blank — images are managed exclusively
+   through the Admin Dashboard and loaded from Supabase Storage.
+   Supabase DB records (packages / expeditions / courses tables) always
+   override this data via fradpaix-data.js background refresh.
+
+   To update prices, descriptions, or hero/home order: edit these objects.
+   To update images: use the Admin Dashboard → the DB record is authoritative.
    ============================================================================ */
 
 window.FRADPAIX_TRIPS = [
@@ -22,7 +20,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · Himalayan Treks',
     region: 'Manali · Himachal Pradesh',
     url: 'bara-bhangal',
-    image: 'image6.jpeg',
+    image: '',
     duration: '12D/11N',
     altitude: '4,878 m',
     heroAltitude: '4,878m',
@@ -37,12 +35,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 9,
     marqueeLabel: 'Bara Bhangal Trek',
-    gallery: [
-      { src: 'image6.jpeg', caption: 'High-altitude ridge crossing towards Bara Bhangal' },
-      { src: 'image1.jpg', caption: 'Kaliheni Pass approach above Lama Dugh meadows' },
-      { src: 'image8.jpg', caption: 'Remote shepherd valley camp along the Ravi river' },
-      { src: 'image9.jpg', caption: 'Snowline traverse below Thamsar Pass' }
-    ]
+    gallery: []
   },
   {
     id: 'parang-la',
@@ -52,7 +45,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · Trans-Himalayan',
     region: 'Lahaul · Himachal Pradesh',
     url: 'parang-la',
-    image: 'image5.jpeg',
+    image: '',
     duration: '11D/10N',
     altitude: '5,600 m',
     heroAltitude: '5,600m',
@@ -67,12 +60,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 8,
     marqueeLabel: 'Parang La Trek',
-    gallery: [
-      { src: 'image5.jpeg', caption: 'High glacial traverse below Parang La (5,600m)' },
-      { src: 'image4.jpeg', caption: 'Trans-Himalayan camp between Spiti and Changthang' },
-      { src: 'image7.jpg', caption: 'Snowy pass ascent at dawn' },
-      { src: 'image10.jpeg', caption: 'Evening light over the high plateau trail' }
-    ]
+    gallery: []
   },
   {
     id: 'miyar-valley',
@@ -82,7 +70,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · Himalayan Wilderness',
     region: 'Lahaul · Himachal Pradesh',
     url: 'miyar-valley',
-    image: 'image4.jpeg',
+    image: '',
     duration: '7D/6N',
     altitude: '3,990 m',
     heroAltitude: '3,990m',
@@ -90,19 +78,14 @@ window.FRADPAIX_TRIPS = [
     badge: 'MODERATE',
     price: '₹15,500',
     heroPrice: '₹15,500',
-    heroDesc: 'Often called "Himachal\'s Yosemite" — a remote journey through dramatic granite walls, glacial rivers, and pristine alpine lakes.',
+    heroDesc: "Often called \"Himachal's Yosemite\" — a remote journey through dramatic granite walls, glacial rivers, and pristine alpine lakes.",
     cardDesc: "Explore one of Himachal's most remote and pristine valleys with dramatic mountain scenery.",
     featuredHero: true,
     heroOrder: 3,
     featuredHome: true,
     homeOrder: 3,
     marqueeLabel: 'Miyar Valley Trek',
-    gallery: [
-      { src: 'image4.jpeg', caption: 'Granite peaks towering over Miyar Valley' },
-      { src: 'image3.jpeg', caption: 'Alpine meadows and wildflower camps in Lahaul' },
-      { src: 'image8.jpg', caption: 'Glacial stream crossing towards Kesar Yon Chhap' },
-      { src: 'image11.jpg', caption: 'Valley trail beneath dramatic rock faces' }
-    ]
+    gallery: []
   },
   {
     id: 'ghepan-lake',
@@ -112,7 +95,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · Alpine Lakes',
     region: 'Lahaul · Himachal Pradesh',
     url: 'ghepan-lake',
-    image: 'image3.jpeg',
+    image: '',
     duration: '3D/2N',
     altitude: '4,149 m',
     heroAltitude: '4,149m',
@@ -127,12 +110,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 2,
     marqueeLabel: 'Ghepan Lake Trek',
-    gallery: [
-      { src: 'image3.jpeg', caption: 'Turquoise glacial waters of Ghepan Ghat Lake' },
-      { src: 'image1.jpg', caption: 'Sissu valley ascent into the Lahaul backcountry' },
-      { src: 'image4.jpeg', caption: 'Wildflower meadows along the alpine stream' },
-      { src: 'image10.jpeg', caption: 'Surrounding snow peaks reflected on the lake' }
-    ]
+    gallery: []
   },
   {
     id: 'chanderkhani',
@@ -142,7 +120,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · Himalayan Treks',
     region: 'Manali · Himachal Pradesh',
     url: 'chanderkhani',
-    image: 'image2.jpg',
+    image: '',
     duration: '3D/2N',
     altitude: '3,440 m',
     heroAltitude: '3,440m',
@@ -157,12 +135,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 1,
     marqueeLabel: 'Chanderkhani Pass',
-    gallery: [
-      { src: 'image2.jpg', caption: 'Pir Panjal panorama from Chanderkhani Pass (3,440m)' },
-      { src: 'image1.jpg', caption: 'Deodar and oak forest trail above Naggar' },
-      { src: 'image3.jpeg', caption: 'Naya Tapru ridge campsite' },
-      { src: 'image9.jpg', caption: 'Descent trail towards ancient Malana village' }
-    ]
+    gallery: []
   },
   {
     id: 'beas-kund',
@@ -172,7 +145,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · Himalayan Treks',
     region: 'Manali · Himachal Pradesh',
     url: 'beas-kund',
-    image: 'image1.jpg',
+    image: '',
     duration: '3D/2N',
     altitude: '3,700 m',
     heroAltitude: '3,700m',
@@ -187,12 +160,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 5,
     marqueeLabel: 'Beas Kund Trek',
-    gallery: [
-      { src: 'image1.jpg', caption: 'Emerald glacial lake at Beas Kund (3,700m)' },
-      { src: 'image2.jpg', caption: 'Solang valley approach beneath Hanuman Tibba' },
-      { src: 'image6.jpeg', caption: 'Dhundi and Bakarthach alpine grazing meadows' },
-      { src: 'image8.jpg', caption: 'Snowfields encircled by the Seven Sisters peaks' }
-    ]
+    gallery: []
   },
   {
     id: 'bhrigu-lake',
@@ -202,7 +170,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · Himalayan Treks',
     region: 'Manali · Himachal Pradesh',
     url: 'bhrigu-lake',
-    image: 'image3.jpeg',
+    image: '',
     duration: '3D/2N',
     altitude: '4,267 m',
     heroAltitude: '4,267m',
@@ -217,12 +185,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 6,
     marqueeLabel: 'Bhrigu Lake Trek',
-    gallery: [
-      { src: 'image3.jpeg', caption: 'High-altitude Bhrigu Lake at 4,267m' },
-      { src: 'image2.jpg', caption: 'Gulaba ridgeline overlooking Kullu Valley' },
-      { src: 'image1.jpg', caption: 'Open alpine pastures above Rola Kholi camp' },
-      { src: 'image9.jpg', caption: 'Panoramic views towards Deo Tibba and Indrasan' }
-    ]
+    gallery: []
   },
   {
     id: 'patalsu-peak',
@@ -232,7 +195,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · Himalayan Treks',
     region: 'Manali · Himachal Pradesh',
     url: 'patalsu-peak',
-    image: 'image2.jpg',
+    image: '',
     duration: '3D/2N',
     altitude: '4,240 m',
     heroAltitude: '4,240m',
@@ -247,12 +210,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 7,
     marqueeLabel: 'Patalsu Peak Trek',
-    gallery: [
-      { src: 'image2.jpg', caption: 'Summit ridge of Patalsu Peak above Solang Valley' },
-      { src: 'image1.jpg', caption: 'Shagadug alpine meadow camp' },
-      { src: 'image6.jpeg', caption: 'Steep snow approach to the 4,240m summit' },
-      { src: 'image10.jpeg', caption: '360-degree view of Friendship Peak and Kullu valley' }
-    ]
+    gallery: []
   },
   {
     id: 'hampta-pass',
@@ -262,7 +220,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · Himalayan Treks',
     region: 'Manali · Himachal Pradesh',
     url: 'hampta-pass',
-    image: 'background.png',
+    image: '',
     duration: '5D/4N',
     altitude: '4,270 m',
     heroAltitude: '4,270m',
@@ -277,12 +235,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 4,
     marqueeLabel: 'Hampta Pass Trek',
-    gallery: [
-      { src: 'background.png', caption: 'Crossing Hampta Pass between Kullu and Lahaul' },
-      { src: 'image3.jpeg', caption: 'Lush green meadows of Jobra and Jwara' },
-      { src: 'image4.jpeg', caption: 'Dramatic landscape shift at Shea Goru camp' },
-      { src: 'image5.jpeg', caption: 'High-altitude excursion to Chandratal Lake' }
-    ]
+    gallery: []
   },
   {
     id: 'mt-manirang',
@@ -292,7 +245,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · High Altitude Expedition',
     region: 'Lahaul · Himachal Pradesh',
     url: 'mt-manirang',
-    image: 'image7.jpg',
+    image: '',
     duration: '19D/18N',
     altitude: '6,593 m',
     heroAltitude: '6,593m',
@@ -307,12 +260,7 @@ window.FRADPAIX_TRIPS = [
     featuredHome: true,
     homeOrder: 1,
     marqueeLabel: 'Mt. Manirang 6,593m',
-    gallery: [
-      { src: 'image7.jpg', caption: 'High camps below the 6,593m summit ridge of Mt. Manirang' },
-      { src: 'image5.jpeg', caption: 'Approach march from Mane Village along Manirang Nullah' },
-      { src: 'image6.jpeg', caption: 'Fixed-rope snow and ice slopes above Camp 01' },
-      { src: 'image9.jpg', caption: 'Spiti–Kinnaur watershed panorama from high camp' }
-    ]
+    gallery: []
   },
   {
     id: 'mt-yunam',
@@ -322,7 +270,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · High Altitude Expedition',
     region: 'Manali · Himachal Pradesh',
     url: 'mt-yunam',
-    image: 'image7.jpg',
+    image: '',
     duration: '7D/6N',
     altitude: '6,111 m',
     heroAltitude: '6,111m',
@@ -335,12 +283,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 2,
-    gallery: [
-      { src: 'image7.jpg', caption: 'Mt. Yunam Peak (6,111m) near Baralacha Pass' },
-      { src: 'image5.jpeg', caption: 'Bharatpur base camp above the Lahaul highway' },
-      { src: 'image8.jpg', caption: 'Early morning summit push across scree and snow' },
-      { src: 'image4.jpeg', caption: 'Panoramic Zanskar and Chandra Bhaga range views' }
-    ]
+    gallery: []
   },
   {
     id: 'hanuman-tibba',
@@ -350,7 +293,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · High Altitude Expedition',
     region: 'Manali · Himachal Pradesh',
     url: 'HanumanTibbaExpedition',
-    image: 'image2.jpg',
+    image: '',
     duration: '12D/11N',
     altitude: '5,982 m',
     heroAltitude: '5,982m',
@@ -363,12 +306,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 3,
-    gallery: [
-      { src: 'image2.jpg', caption: 'Iconic pyramid silhouette of Mt. Hanuman Tibba (5,982m)' },
-      { src: 'image6.jpeg', caption: 'Tentu Pass approach and glacier traverse' },
-      { src: 'image9.jpg', caption: 'High camp on snow below the summit pyramid' },
-      { src: 'image1.jpg', caption: 'Beas Kund valley views along the route' }
-    ]
+    gallery: []
   },
   {
     id: 'cb13',
@@ -378,7 +316,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · High Altitude Expedition',
     region: 'Lahaul · Himachal Pradesh',
     url: 'cb13-expedition',
-    image: 'image7.jpg',
+    image: '',
     duration: '11D/10N',
     altitude: '6,264 m',
     heroAltitude: '6,264m',
@@ -391,12 +329,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 4,
-    gallery: [
-      { src: 'image7.jpg', caption: 'Chandra Bhaga 13 (6,264m) rising over South Dhaka Glacier' },
-      { src: 'image5.jpeg', caption: 'Base camp moraine above Batal in Lahaul-Spiti' },
-      { src: 'image8.jpg', caption: 'Glacier rope-team travel towards Summit Camp' },
-      { src: 'image10.jpeg', caption: 'Kunzum Range vistas from upper camps' }
-    ]
+    gallery: []
   },
   {
     id: 'cb14',
@@ -406,7 +339,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · High Altitude Expedition',
     region: 'Lahaul · Himachal Pradesh',
     url: 'cb14-expedition',
-    image: 'image7.jpg',
+    image: '',
     duration: '12D/11N',
     altitude: '6,078 m',
     heroAltitude: '6,078m',
@@ -419,12 +352,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 5,
-    gallery: [
-      { src: 'image7.jpg', caption: 'Mt. CB 14 (6,078m) above the Dhaka Glacier' },
-      { src: 'image4.jpeg', caption: 'Batal approach and glacier base camp' },
-      { src: 'image6.jpeg', caption: 'Steep snow ridge leading toward CB 14 summit' },
-      { src: 'image9.jpg', caption: 'Sweeping views toward Chandratal Lake' }
-    ]
+    gallery: []
   },
   {
     id: 'shinkun-west',
@@ -434,7 +362,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · High Altitude Expedition',
     region: 'Lahaul · Himachal Pradesh',
     url: 'shinkun-west',
-    image: 'image7.jpg',
+    image: '',
     duration: '9D/8N',
     altitude: '6,127 m',
     heroAltitude: '6,127m',
@@ -447,12 +375,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 6,
-    gallery: [
-      { src: 'image7.jpg', caption: 'Shinkun West (6,127m) towering over Shinkun La' },
-      { src: 'image5.jpeg', caption: 'Approach from Jispa through high Zanskar valley' },
-      { src: 'image8.jpg', caption: 'Fixed-rope rock band and upper snow ridge' },
-      { src: 'image10.jpeg', caption: '360-degree summit ridge views' }
-    ]
+    gallery: []
   },
   {
     id: 'shinkun-south',
@@ -462,7 +385,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Lahaul · High Altitude Expedition',
     region: 'Lahaul · Himachal Pradesh',
     url: 'shinkun-south',
-    image: 'image7.jpg',
+    image: '',
     duration: '9D/8N',
     altitude: '6,127 m',
     heroAltitude: '6,127m',
@@ -475,12 +398,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 7,
-    gallery: [
-      { src: 'image7.jpg', caption: 'Shinkun South (6,127m) ice and snow face' },
-      { src: 'image6.jpeg', caption: 'Glacier camp below Shinkun La Pass' },
-      { src: 'image9.jpg', caption: 'Technical 50-degree slope ascent with crampons' },
-      { src: 'image4.jpeg', caption: 'Zanskar and Lahaul border horizon' }
-    ]
+    gallery: []
   },
   {
     id: 'deo-tibba',
@@ -490,7 +408,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · High Altitude Expedition',
     region: 'Manali · Himachal Pradesh',
     url: 'deo-tibba',
-    image: 'image11.jpg',
+    image: '',
     duration: '12D/11N',
     altitude: '6,001 m',
     heroAltitude: '6,001m',
@@ -503,12 +421,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 8,
-    gallery: [
-      { src: 'image11.jpg', caption: 'Deo Tibba (6,001m) above Jagatsukh and Seri meadow' },
-      { src: 'image3.jpeg', caption: 'Chota Chandratal glacial lake at high camp' },
-      { src: 'image6.jpeg', caption: 'Duhangan Col snow ridge ascent' },
-      { src: 'image8.jpg', caption: 'Pir Panjal summit panorama at sunrise' }
-    ]
+    gallery: []
   },
   {
     id: 'friendship-peak',
@@ -518,7 +431,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Manali · High Altitude Expedition',
     region: 'Manali · Himachal Pradesh',
     url: 'friendship-peak',
-    image: 'image2.jpg',
+    image: '',
     duration: '7D/6N',
     altitude: '5,289 m',
     heroAltitude: '5,289m',
@@ -531,12 +444,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 9,
-    gallery: [
-      { src: 'image2.jpg', caption: 'Friendship Peak (5,289m) above Solang Valley' },
-      { src: 'image1.jpg', caption: 'Lady Leg camp overlooking Dhundi meadows' },
-      { src: 'image9.jpg', caption: 'Early morning snow slope climb to summit ridge' },
-      { src: 'image10.jpeg', caption: 'Views of Hanuman Tibba and Dhauladhar Range' }
-    ]
+    gallery: []
   },
   {
     id: 'kang-yatse-1',
@@ -546,7 +454,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Ladakh · High Altitude Expedition',
     region: 'Markha Valley · Ladakh',
     url: 'Kangyatse1',
-    image: 'image7.jpg',
+    image: '',
     duration: '17D/16N',
     altitude: '6,401 m',
     heroAltitude: '6,401m',
@@ -559,12 +467,7 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 10,
-    gallery: [
-      { src: 'image7.jpg', caption: 'Kang Yatse I (6,401m) twin-summit massif in Ladakh' },
-      { src: 'image5.jpeg', caption: 'Markha Valley approach past Nimaling plain' },
-      { src: 'image6.jpeg', caption: 'Technical ice face and exposed summit ridgeline' },
-      { src: 'image8.jpg', caption: 'High camp above 5,000m in Hemis National Park' }
-    ]
+    gallery: []
   },
   {
     id: 'kang-yatse-2',
@@ -574,7 +477,7 @@ window.FRADPAIX_TRIPS = [
     eyebrow: 'Ladakh · High Altitude Expedition',
     region: 'Markha Valley · Ladakh',
     url: 'Kangyatse2',
-    image: 'image7.jpg',
+    image: '',
     duration: '12D/11N',
     altitude: '6,250 m',
     heroAltitude: '6,250m',
@@ -587,11 +490,6 @@ window.FRADPAIX_TRIPS = [
     featuredHero: false,
     featuredHome: true,
     homeOrder: 11,
-    gallery: [
-      { src: 'image7.jpg', caption: 'Kang Yatse II (6,250m) shoulder climb from Nimaling' },
-      { src: 'image4.jpeg', caption: 'Markha Valley trail and high pasturelands' },
-      { src: 'image9.jpg', caption: 'Rope-team glacier travel below the summit dome' },
-      { src: 'image10.jpeg', caption: 'Zanskar and Karakoram range views from 6,250m' }
-    ]
+    gallery: []
   }
 ];

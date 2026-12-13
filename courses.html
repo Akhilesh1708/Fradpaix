@@ -116,10 +116,10 @@
         <p class="section-desc">From your first turns on snow to technical ice climbing — learn from certified Himalayan instructors in spectacular mountain settings.</p>
       </div>
 
-      <div class="trips-full-grid" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="trips-full-grid" id="courses-listing-grid" style="grid-template-columns: repeat(3, 1fr);">
 
         <!-- Skiing Courses -->
-        <article class="trip-detail-card">
+        <article class="trip-detail-card" data-course-slug="skiing-courses">
           <a href="/skiing-courses" style="text-decoration:none">
             <div class="trip-detail-card__img" style="background-image:url('image7.jpg')">
               <span class="trip-detail-card__badge" style="background:#c9a96e;color:#0d0d0d">SKIING</span>
@@ -148,7 +148,7 @@
         </article>
 
         <!-- Snowboarding Courses -->
-        <article class="trip-detail-card">
+        <article class="trip-detail-card" data-course-slug="snowboarding-courses">
           <a href="/snowboarding-courses" style="text-decoration:none">
             <div class="trip-detail-card__img" style="background-image:url('image2.jpg')">
               <span class="trip-detail-card__badge" style="background:#c9a96e;color:#0d0d0d">SNOWBOARDING</span>
@@ -177,7 +177,7 @@
         </article>
 
         <!-- Ice Climbing Courses -->
-        <article class="trip-detail-card">
+        <article class="trip-detail-card" data-course-slug="ice-climbing-courses">
           <a href="/ice-climbing-courses" style="text-decoration:none">
             <div class="trip-detail-card__img" style="background-image:url('image1.jpg')">
               <span class="trip-detail-card__badge" style="background:var(--clr-accent);color:#0d0d0d">ICE CLIMBING</span>
@@ -374,6 +374,7 @@
   <script src="supabase-config.js"></script>
   <script src="treks-data.js"></script>
   <script src="fradpaix-data.js"></script>
+  <script src="fradpaix-hero.js"></script>
   <script src="fradpaix-dynamic.js"></script>
   <script src="script.js"></script>
 </body>

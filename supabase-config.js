@@ -1,5 +1,24 @@
 /* ============================================================
    FRADPAIX — Supabase browser configuration
+   ============================================================ */
+
+// ---- Cache version: bump this string to force-clear all stale caches ----
+(function () {
+  var CACHE_VERSION = 'v5'; // bump when deploying image system changes
+  var VER_KEY = 'fradpaix-cache-ver';
+  try {
+    if (localStorage.getItem(VER_KEY) !== CACHE_VERSION) {
+      // Wipe all Fradpaix-managed caches so stale images never reappear
+      var keysToRemove = [];
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('fradpaix-') === 0 && k !== VER_KEY) keysToRemove.push(k);
+      }
+      keysToRemove.forEach(function (k) { localStorage.removeItem(k); });
+      localStorage.setItem(VER_KEY, CACHE_VERSION);
+    }
+  } catch (e) { /* storage unavailable — ignore */ }
+})();
    ------------------------------------------------------------
    PASTE YOUR VALUES BELOW (Project Settings → API in Supabase):
      SUPABASE_URL        → Project URL           (safe to expose)
